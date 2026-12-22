@@ -86,7 +86,7 @@ jobs:
             echo '::error::Private LLM files are missing. Set HF_TOKEN and check access; refusing to publish an incomplete HAP.'
             exit 1
           fi
-          find bundle/models -type f -print0 | sort -z | xargs -0 sha256sum > bundle/models/SHA256SUMS
+          (cd bundle/models && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
           du -sh bundle/models/* | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Save converted model cache
