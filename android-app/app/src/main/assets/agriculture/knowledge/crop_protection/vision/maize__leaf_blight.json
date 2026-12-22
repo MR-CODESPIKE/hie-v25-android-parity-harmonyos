@@ -1,0 +1,80 @@
+{
+  "id": "vision.maize.leaf_blight",
+  "schema_version": "1.0.0",
+  "domain": "crop_protection",
+  "topic": "vision_class_advisory",
+  "title": {
+    "en": "Maize leaf blight",
+    "ha": "Leaf blight ta masara"
+  },
+  "summary": {
+    "en": "This looks like leaf blight, a fungal disease that makes long patches on maize leaves. Do not plant maize in the same field every season. After harvest, bury or remove the old plants. Use resistant varieties, and ask your extension officer if it is severe.",
+    "ha": "Wannan ya yi kama da leaf blight, cutar naman gwari da ke sa dogayen tabo a ganyen masara. Kada ka riƙa shuka masara a gona ɗaya kowace shekara. Bayan girbi, ka binne ko ka kwashe tsofaffin shuke-shuke. Ka yi amfani da iri masu juriya, idan kuma cutar ta yi tsanani ka tuntuɓi jami'in noma na yankinka."
+  },
+  "applies_to": {
+    "crops": [
+      "maize"
+    ]
+  },
+  "geography": {
+    "country_codes": [
+      "NG"
+    ]
+  },
+  "content": {
+    "en": {
+      "overview": "This looks like leaf blight, a fungal disease that makes long patches on maize leaves. Do not plant maize in the same field every season. After harvest, bury or remove the old plants. Use resistant varieties, and ask your extension officer if it is severe.",
+      "recognition": [
+        "maize leaf blight, long cigar lesions, tan brown elongated leaf patches"
+      ],
+      "recommended_actions": [
+        "Long tan or brown lesions may indicate leaf blight, but other diseases can look similar. Rotate crops where practical, use locally recommended tolerant varieties, manage crop residue and ask for confirmation if lesions spread."
+      ],
+      "when_to_escalate": [
+        "Symptoms spread quickly, affect many plants, or the diagnosis is uncertain."
+      ]
+    },
+    "ha": {
+      "overview": "Wannan ya yi kama da leaf blight, cutar naman gwari da ke sa dogayen tabo a ganyen masara. Kada ka riƙa shuka masara a gona ɗaya kowace shekara. Bayan girbi, ka binne ko ka kwashe tsofaffin shuke-shuke. Ka yi amfani da iri masu juriya, idan kuma cutar ta yi tsanani ka tuntuɓi jami'in noma na yankinka.",
+      "recognition": [
+        "leaf blight ta masara, dogayen tabo, tabon ruwan kasa a ganyen masara"
+      ],
+      "recommended_actions": [
+        "Dogayen tabo masu launin ruwan kasa na iya nuna leaf blight, amma wasu cututtuka na iya kama da ita. A juya amfanin gona idan ya dace, a yi iri mai juriya da aka ba da shawara a yankin, a kula da ragowar shuka, sannan a nemi tabbaci idan tabon ya yaɗu."
+      ],
+      "when_to_escalate": [
+        "Idan alamomi suna yaɗuwa da sauri, sun shafi tsirrai da yawa, ko ba a tabbatar da cutar ba."
+      ]
+    }
+  },
+  "safety": {
+    "risk_level": "moderate",
+    "warnings": [
+      "Image classification is a screening aid, not a confirmed diagnosis.",
+      "Do not apply pesticide or chemical treatment based only on this record; seek locally appropriate extension guidance."
+    ],
+    "requires_professional_review": true,
+    "restricted_actions": [
+      "No pesticide product names, application rates or chemical-treatment instructions."
+    ]
+  },
+  "status": "draft",
+  "language": [
+    "en",
+    "ha"
+  ],
+  "provenance": {
+    "source_ids": [
+      "legacy_v21_advice"
+    ],
+    "created_at": "2026-12-22",
+    "review_notes": "Bilingual overview migrated from legacy app advice. Added retrieval keywords and conservative field guidance; content requires agronomist and Hausa-language review."
+  },
+  "tags": [
+    "nigeria",
+    "convnext-tiny-17-class",
+    "maize",
+    "disease",
+    "maize__leaf_blight"
+  ]
+}

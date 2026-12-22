@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crop health assistant</title>
+<style>
+  :root { --green:#1b6b3a; --bg:#f4f7f2; --card:#fff; --text:#1c2a1f; --muted:#5d6b60; --warn:#a33; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:16px/1.45 system-ui,sans-serif; background:var(--bg); color:var(--text); }
+  main { max-width:560px; margin:0 auto; padding:16px; }
+  h1 { font-size:1.4rem; margin:8px 0 2px; color:var(--green); }
+  .sub { margin:0 0 16px; color:var(--muted); }
+  section { background:var(--card); border-radius:12px; padding:14px; margin-bottom:14px; box-shadow:0 1px 3px #0001; }
+  h2 { font-size:1rem; margin:0 0 10px; }
+  button, .file { display:inline-block; background:var(--green); color:#fff; border:0; border-radius:10px;
+                  padding:12px 16px; font-size:1rem; cursor:pointer; }
+  button:disabled { opacity:.5; }
+  button.alt { background:#e3ece5; color:var(--green); }
+  input[type=file] { display:none; }
+  img { width:100%; max-height:260px; object-fit:cover; border-radius:10px; margin-top:10px; }
+  textarea { width:100%; font:inherit; padding:8px; border-radius:8px; border:1px solid #c9d4cb; }
+  .bar { height:8px; background:#e3ece5; border-radius:4px; overflow:hidden; margin:4px 0 8px; }
+  .bar > i { display:block; height:100%; background:var(--green); }
+  .muted { color:var(--muted); font-size:.9rem; }
+  .err { color:var(--warn); }
+  .row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Crop health assistant</h1>
+  <p class="sub">Photograph a leaf to check for disease. Ask by voice in Hausa.</p>
+  <p id="status" class="muted"></p>
+
+  <section>
+    <h2>1. Leaf photo</h2>
+    <label class="file">Take or choose a photo<input id="photo" type="file" accept="image/*" capture="environment"></label>
+    <img id="preview" alt="" hidden>
+    <div id="result"></div>
+  </section>
+
+  <section>
+    <h2>2. Ask by voice</h2>
+    <div class="row"><button id="rec">Start recording</button><span id="recstate" class="muted"></span></div>
+    <p id="transcript"></p>
+  </section>
+
+  <section>
+    <h2>3. Listen</h2>
+    <textarea id="say" rows="3" placeholder="Hausa text to read aloud"></textarea>
+    <div class="row" style="margin-top:8px"><button id="speak">Speak</button><span id="speakstate" class="muted"></span></div>
+    <audio id="player" controls hidden style="width:100%;margin-top:10px"></audio>
+  </section>
+  <p class="muted">Prototype. Disease results are a guide, not a diagnosis; confirm with an agricultural extension officer.</p>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const T = {  // texts, in one place so they can be translated
+  noAdvice: "Advice for this class has not been added yet.",
+  listen: "Listen",
+  micNeedsHttps: "Recording needs a secure (https) connection.",
+};
+
+async function api(path, init) {
+  const r = await fetch(path, init);
+  if (!r.ok) { let m = r.statusText; try { m = (await r.json()).error || m; } catch (e) {} throw new Error(m); }
+  return r;
+}
+
+fetch("/api/health").then(r => r.json()).then(h => {
+  const off = ["crop", "asr", "tts"].filter(k => !h[k]);
+  $("status").textContent = (h.mock ? "Demo mode (fake answers). " : "") + (off.length ? "Not loaded: " + off.join(", ") : "");
+});
+
+// ---- photo -> disease
+$("photo").addEventListener("change", async e => {
+  const file = e.target.files[0]; if (!file) return;
+  $("preview").src = URL.createObjectURL(file); $("preview").hidden = false;
+  $("result").innerHTML = '<p class="muted">Checking…</p>';
+  try {
+    const bmp = await createImageBitmap(file);
+    const c = document.createElement("canvas"); c.width = c.height = 224;
+    const g = c.getContext("2d"); g.imageSmoothingQuality = "high"; g.drawImage(bmp, 0, 0, 224, 224);
+    const px = g.getImageData(0, 0, 224, 224).data, rgb = new Uint8Array(224 * 224 * 3);
+    for (let i = 0, j = 0; i < px.length; i += 4) { rgb[j++] = px[i]; rgb[j++] = px[i + 1]; rgb[j++] = px[i + 2]; }
+    const r = await api("/api/classify", { method: "POST", body: rgb, headers: { "X-Width": "224", "X-Height": "224" } });
+    show((await r.json()).top);
+  } catch (err) { $("result").innerHTML = '<p class="err"></p>'; $("result").firstChild.textContent = err.message; }
+});
+
+function show(top) {
+  const box = $("result"); box.innerHTML = "";
+  top.forEach((t, i) => {
+    const d = document.createElement("div"); d.style.marginTop = "12px";
+    const name = document.createElement(i ? "span" : "strong"); name.textContent = t.label.replace(/__/g, " – ").replace(/_/g, " ");
+    const pct = document.createElement("span"); pct.className = "muted"; pct.textContent = "  " + Math.round(t.prob * 100) + "%";
+    const bar = document.createElement("div"); bar.className = "bar"; const fill = document.createElement("i"); fill.style.width = t.prob * 100 + "%"; bar.append(fill);
+    d.append(name, pct, bar);
+    if (i === 0) {
+      const a = t.advice || {};
+      if (a.en) { const p = document.createElement("p"); p.textContent = a.en; d.append(p); }
+      if (a.ha) {
+        const p = document.createElement("p"); p.textContent = a.ha; d.append(p);
+        const b = document.createElement("button"); b.className = "alt"; b.textContent = T.listen;
+        b.onclick = () => { $("say").value = a.ha; speak(); }; d.append(b);
+      }
+      if (!a.en && !a.ha) { const p = document.createElement("p"); p.className = "muted"; p.textContent = T.noAdvice; d.append(p); }
+    }
+    box.append(d);
+  });
+}
+
+// ---- voice -> text
+let rec = null, chunks = [];
+async function toPcm16k(blob) {
+  const ctx = new (window.AudioContext || window.webkitAudioContext)();
+  const audio = await ctx.decodeAudioData(await blob.arrayBuffer()); await ctx.close();
+  const off = new OfflineAudioContext(1, Math.max(1, Math.ceil(audio.duration * 16000)), 16000);
+  const src = off.createBufferSource(); src.buffer = audio; src.connect(off.destination); src.start();
+  const f = (await off.startRendering()).getChannelData(0), pcm = new Int16Array(f.length);
+  for (let i = 0; i < f.length; i++) pcm[i] = Math.max(-1, Math.min(1, f[i])) * 32767;
+  return pcm;
+}
+$("rec").onclick = async () => {
+  if (rec) { rec.stop(); return; }
+  if (!window.isSecureContext || !navigator.mediaDevices) { $("recstate").textContent = T.micNeedsHttps; return; }
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    chunks = []; rec = new MediaRecorder(stream);
+    rec.ondataavailable = e => chunks.push(e.data);
+    rec.onstop = async () => {
+      stream.getTracks().forEach(t => t.stop()); const mime = rec.mimeType; rec = null;
+      $("rec").textContent = "Start recording"; $("recstate").textContent = "Transcribing…";
+      try {
+        const pcm = await toPcm16k(new Blob(chunks, { type: mime }));
+        const r = await api("/api/transcribe", { method: "POST", body: pcm.buffer });
+        $("transcript").textContent = (await r.json()).text; $("recstate").textContent = "";
+      } catch (err) { $("recstate").textContent = ""; $("transcript").innerHTML = '<span class="err"></span>'; $("transcript").firstChild.textContent = err.message; }
+    };
+    rec.start(); $("rec").textContent = "Stop"; $("recstate").textContent = "Recording… (up to 30 s)";
+    setTimeout(() => { if (rec) rec.stop(); }, 30000);
+  } catch (err) { $("recstate").textContent = err.message; }
+};
+
+// ---- text -> speech
+async function speak() {
+  const text = $("say").value.trim(); if (!text) return;
+  $("speak").disabled = true; $("speakstate").textContent = "Preparing audio…";
+  try {
+    const r = await api("/api/speak", { method: "POST", body: JSON.stringify({ text }), headers: { "Content-Type": "application/json" } });
+    const url = URL.createObjectURL(await r.blob());
+    const p = $("player"); p.src = url; p.hidden = false; p.play().catch(() => {}); $("speakstate").textContent = "";
+  } catch (err) { $("speakstate").textContent = err.message; }
+  $("speak").disabled = false;
+}
+$("speak").onclick = speak;
+</script>
+</body>
+</html>

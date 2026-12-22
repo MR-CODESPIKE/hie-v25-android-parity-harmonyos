@@ -1,0 +1,78 @@
+{
+  "banana__black_sigatoka": {
+    "ha": "Wannan ya yi kama da cutar black sigatoka, cutar naman gwari ta ganyen ayaba. Ka yanke ganyen da cutar ta fi shafa ka kai su nesa da gona. Ka riƙa sare ciyayi, ka bar tazara tsakanin shuke-shuke, ka kuma dasa tsiron ayaba mai lafiya kawai. Ka tambayi jami'in noma na yankinka game da iri masu juriya da maganin da aka amince da shi.",
+    "en": "This looks like black sigatoka, a fungal disease of banana leaves. Cut off the badly affected leaves and take them away from the field. Keep weeds down, give the plants space so air can pass, and plant only healthy suckers. Ask your agricultural extension officer about resistant varieties and approved treatment."
+  },
+  "banana__healthy": {
+    "ha": "Ganyen ayaba yana da lafiya. Ka ci gaba da duba shukokinka akai-akai, ka kuma riƙa sare ciyayi.",
+    "en": "This banana leaf looks healthy. Keep checking your plants regularly and keep weeds down."
+  },
+  "cassava__cbsd": {
+    "ha": "Wannan ya yi kama da cutar brown streak ta rogo. Ƙwayar cuta ce da kwari da tsinken rogo marasa lafiya ke yaɗawa, kuma shukar da ta kamu ba ta warkewa. Ka tumɓuke shuke-shuken da suka kamu ka ƙone su, kada ka ɗauki tsinke daga gare su. Ka yi amfani da tsinken rogo daga shuka mai lafiya ko iri masu juriya, ka kuma tuntuɓi jami'in noma na yankinka.",
+    "en": "This looks like cassava brown streak disease. It is a virus spread by whiteflies and by infected cuttings, and sick plants cannot be cured. Pull up and destroy sick plants, and never take cuttings from them. Plant clean cuttings from healthy plants, or tolerant varieties, and ask your extension officer for advice."
+  },
+  "cassava__cgm": {
+    "ha": "Wannan ya yi kama da lalacewar da ƙaramin kwaro mai suna cassava green mite ke yi wa ganyen rogo. Sababbin ganye suna zama rawaya, su yi ƙanƙanta, su kuma zube. Ka dasa da wuri a lokacin damina, ka yi amfani da tsinken rogo daga shuka mai lafiya, ka kuma kiyaye gonarka daga ciyayi. Ka tambayi jami'in noma na yankinka game da iri masu juriya.",
+    "en": "This looks like damage from cassava green mite, a tiny pest that feeds on new leaves. The new leaves turn yellow, shrink and fall. Plant early in the rains, use cuttings from healthy plants, and keep the field free of weeds. Ask your extension officer about tolerant varieties."
+  },
+  "cassava__healthy": {
+    "ha": "Ganyen rogo yana da lafiya. Ka ci gaba da duba shukokinka akai-akai.",
+    "en": "This cassava leaf looks healthy. Keep checking your plants regularly."
+  },
+  "maize__fall_armyworm": {
+    "ha": "Wannan ya yi kama da lalacewar da tsutsar fall armyworm ke yi wa masara. Tana cin ganye kuma tana ɓoye a tsakiyar shukar. Ka riƙa duba gonarka bayan 'yan kwanaki kaɗan, musamman a farkon girma. Ka ɗebi tsutsotsin da ƙwan da suka yi da hannu ka kashe su. Ka tambayi jami'in noma na yankinka game da hanyoyin kawar da su masu aminci.",
+    "en": "This looks like damage from fall armyworm, a caterpillar that eats maize leaves and hides in the centre of the plant. Check your field every few days, especially early in the season. Pick the caterpillars and egg clusters by hand and destroy them. Ask your extension officer about safe control methods."
+  },
+  "maize__healthy": {
+    "ha": "Ganyen masara yana da lafiya. Ka ci gaba da duba shukokinka akai-akai, musamman don tsutsotsi.",
+    "en": "This maize leaf looks healthy. Keep checking your plants regularly, especially for caterpillars."
+  },
+  "maize__leaf_blight": {
+    "ha": "Wannan ya yi kama da leaf blight, cutar naman gwari da ke sa dogayen tabo a ganyen masara. Kada ka riƙa shuka masara a gona ɗaya kowace shekara. Bayan girbi, ka binne ko ka kwashe tsofaffin shuke-shuke. Ka yi amfani da iri masu juriya, idan kuma cutar ta yi tsanani ka tuntuɓi jami'in noma na yankinka.",
+    "en": "This looks like leaf blight, a fungal disease that makes long patches on maize leaves. Do not plant maize in the same field every season. After harvest, bury or remove the old plants. Use resistant varieties, and ask your extension officer if it is severe."
+  },
+  "maize__leaf_spot": {
+    "ha": "Wannan ya yi kama da cutar tabon ganye ta masara. Naman gwari ko ƙwayoyin cuta ne ke haddasa ta. Ka canza amfanin gona a gonarka kowace shekara, ka kuma binne ko ka kwashe tsofaffin shuke-shuke bayan girbi. Ka bar tazara tsakanin shuke-shuke, ka yi amfani da iri masu juriya. Idan cutar ta yaɗu, ka tuntuɓi jami'in noma na yankinka.",
+    "en": "This looks like a leaf spot disease of maize, caused by fungi or bacteria. Rotate maize with other crops, and bury or remove old plants after harvest. Space the plants so air can pass, and use resistant varieties. Ask your extension officer if it spreads."
+  },
+  "maize__mln": {
+    "ha": "Wannan ya yi kama da maize lethal necrosis, cuta mai tsanani ta ƙwayar cuta. Ganye yana zama rawaya daga gefe, shukar kuma tana mutuwa. Ka tumɓuke shuke-shuken da suka kamu da wuri ka lalata su, kada ka fitar da shuka ko iri daga wannan gona. Ka yi amfani da iri tsaftatacce mai lafiya, ka canza amfanin gona da wake, ka kuma sanar da jami'in noma na yankinka.",
+    "en": "This looks like maize lethal necrosis, a serious virus disease. The leaves turn yellow from the edges and plants die. Pull up and destroy sick plants early, and do not carry plants or seed out of the field. Use clean certified seed, rotate with legumes, and report it to your extension officer."
+  },
+  "maize__msv": {
+    "ha": "Wannan ya yi kama da cutar maize streak virus, wadda ƙananan kwari ke yaɗawa. Tana sa rawayen layuka a ganye kuma shuka ta tsaya ba ta girma. Ka tumɓuke shuke-shuken da suka kamu da wuri. Ka dasa da wuri, ka yi amfani da iri masu juriya, ka kuma kawar da ciyawa a kusa da gona. Ka tambayi jami'in noma na yankinka.",
+    "en": "This looks like maize streak virus, spread by small insects called leafhoppers. It causes yellow streaks along the leaves and stunted plants. Pull up sick plants early. Plant early, use tolerant varieties, and clear grass weeds near the field. Ask your extension officer for advice."
+  },
+  "rice__blast": {
+    "ha": "Wannan ya yi kama da cutar blast ta shinkafa, cutar naman gwari da ke sa tabo a ganye. Kada ka yi amfani da taki mai nitrogen da yawa. Ka yi amfani da iri mai tsafta da juriya, ka kuma cire tsofaffin shuke-shuke da ciyayi bayan girbi. Idan cutar ta yaɗu, ka tambayi jami'in noma na yankinka game da maganin da aka amince da shi.",
+    "en": "This looks like rice blast, a fungal disease that makes spindle-shaped spots on the leaves. Do not use too much nitrogen fertilizer. Use clean seed and resistant varieties, and remove old plants and weeds after harvest. Ask your extension officer about approved treatment if it spreads."
+  },
+  "rice__blb": {
+    "ha": "Wannan ya yi kama da bacterial leaf blight na shinkafa. Ganye yana zama rawaya ko fari daga sama ya bushe. Ka yi amfani da iri mai tsafta da juriya, kada ka yi amfani da taki mai nitrogen da yawa, kada kuma ka bar ruwa ya riƙa gudana daga gona mai cuta zuwa mai lafiya. Ka cire tsohuwar kara da ciyayi bayan girbi. Ka tambayi jami'in noma na yankinka.",
+    "en": "This looks like bacterial leaf blight of rice. The leaves turn yellow or white from the tips and dry up. Use clean seed and resistant varieties, avoid too much nitrogen fertilizer, and do not let water run from sick fields into healthy ones. Remove old stubble and weeds after harvest. Ask your extension officer for advice."
+  },
+  "rice__healthy": {
+    "ha": "Ganyen shinkafa yana da lafiya. Ka ci gaba da duba shukokinka akai-akai.",
+    "en": "This rice leaf looks healthy. Keep checking your plants regularly."
+  },
+  "tomato__blight_curl": {
+    "ha": "Wannan ya yi kama da cutar blight ko ta murɗewar ganyen tumatir. Blight tana sa baƙaƙen tabo a ganye, murɗewar ganye kuma kwari ne ke yaɗa ta. Ka cire ka lalata ganyen ko shuke-shuken da suka fi lalacewa, ka kuma yi ban ruwa a ƙasa ba a kan ganye ba. Ka dasa tsirrai masu lafiya, ka bar tazara, kada ka riƙa dasa tumatir a wuri ɗaya kowace shekara. Ka tambayi jami'in noma na yankinka.",
+    "en": "This looks like tomato blight or leaf curl. Blight makes dark spots on the leaves, and leaf curl is spread by whiteflies. Remove and destroy the worst leaves or plants, and water the soil, not the leaves. Plant healthy seedlings with space between them, and do not grow tomato in the same place every season. Ask your extension officer for advice."
+  },
+  "tomato__healthy": {
+    "ha": "Ganyen tumatir yana da lafiya. Ka ci gaba da duba shukokinka akai-akai.",
+    "en": "This tomato leaf looks healthy. Keep checking your plants regularly."
+  },
+  "tomato__tuta": {
+    "ha": "Wannan ya yi kama da lalacewar da tsutsar Tuta absoluta ke yi wa tumatir. Tana tona ramuka a ganye da 'ya'yan itace. Ka cire ka lalata ganye da 'ya'yan da aka tona. Ka kiyaye gonarka daga ciyayi da tsofaffin shuke-shuke, ka kuma rufe tsirrai a gadon shuka da raga mai ƙananan ramuka. Ka tambayi jami'in noma na yankinka game da hanyoyin kawar da ita masu aminci, har da tarko.",
+    "en": "This looks like damage from the tomato leaf miner, Tuta absoluta, a small caterpillar that digs tunnels in leaves and fruit. Remove and destroy leaves and fruit that have tunnels. Keep the field clean of weeds and old plants, and protect seedlings in the seedbed with fine net. Ask your extension officer about safe control, including traps."
+  },
+  "_fallback": {
+    "ha": "Ka tuntuɓi jami'in noma na yankinka domin samun shawara.",
+    "en": "Please ask your local agricultural extension officer for advice."
+  },
+  "_disclaimer": {
+    "ha": "Wannan shawara ce ta gaba ɗaya. Ka tuntuɓi jami'in noma na yankinka kafin ka yi wa amfanin gonarka magani.",
+    "en": "This is general advice. Check with an agricultural extension officer before treating your crop."
+  }
+}

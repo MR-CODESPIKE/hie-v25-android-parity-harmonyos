@@ -1,0 +1,13 @@
+export function version(): string;
+export function lastError(): string;
+export function cropOpen(path: string, threads?: number): Object;
+export function cropClassCount(handle: Object): number;
+export function cropLabel(handle: Object, index: number): string;
+export function cropClassify(handle: Object, rgb: Uint8Array, width: number, height: number): number[];
+export function asrOpen(model: string, vocab: string, threads?: number): Object;
+export function asrTranscribe(handle: Object, pcm16kMono: Int16Array): string;
+export function ttsOpen(directory: string, threads?: number): Object;
+export function ttsSynthesize(handle: Object, text: string, speaker: number, steps?: number): Int16Array;
+export function ttsSampleRate(): number;
+export function llmOpen(model: string, tokenizer: string, threads?: number): Object;
+export function llmGenerate(handle: Object, system: string, user: string): string;

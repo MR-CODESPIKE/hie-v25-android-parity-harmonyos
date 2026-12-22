@@ -1,0 +1,80 @@
+{
+  "id": "vision.tomato.blight_curl",
+  "schema_version": "1.0.0",
+  "domain": "crop_protection",
+  "topic": "vision_class_advisory",
+  "title": {
+    "en": "Tomato blight / leaf curl symptoms",
+    "ha": "Alamomin blight / murɗewar ganyen tumatir"
+  },
+  "summary": {
+    "en": "This looks like tomato blight or leaf curl. Blight makes dark spots on the leaves, and leaf curl is spread by whiteflies. Remove and destroy the worst leaves or plants, and water the soil, not the leaves. Plant healthy seedlings with space between them, and do not grow tomato in the same place every season. Ask your extension officer for advice.",
+    "ha": "Wannan ya yi kama da cutar blight ko ta murɗewar ganyen tumatir. Blight tana sa baƙaƙen tabo a ganye, murɗewar ganye kuma kwari ne ke yaɗa ta. Ka cire ka lalata ganyen ko shuke-shuken da suka fi lalacewa, ka kuma yi ban ruwa a ƙasa ba a kan ganye ba. Ka dasa tsirrai masu lafiya, ka bar tazara, kada ka riƙa dasa tumatir a wuri ɗaya kowace shekara. Ka tambayi jami'in noma na yankinka."
+  },
+  "applies_to": {
+    "crops": [
+      "tomato"
+    ]
+  },
+  "geography": {
+    "country_codes": [
+      "NG"
+    ]
+  },
+  "content": {
+    "en": {
+      "overview": "This looks like tomato blight or leaf curl. Blight makes dark spots on the leaves, and leaf curl is spread by whiteflies. Remove and destroy the worst leaves or plants, and water the soil, not the leaves. Plant healthy seedlings with space between them, and do not grow tomato in the same place every season. Ask your extension officer for advice.",
+      "recognition": [
+        "tomato blight, tomato leaf curl, dark lesions, concentric spots, curled yellow leaves, whiteflies"
+      ],
+      "recommended_actions": [
+        "This class combines blight-like lesions and leaf-curl symptoms; it is not a single diagnosis. Check whether leaves have dark expanding spots or mainly curled new growth, and inspect undersides for whiteflies. Seek local diagnosis if spreading."
+      ],
+      "when_to_escalate": [
+        "Symptoms spread quickly, affect many plants, or the diagnosis is uncertain."
+      ]
+    },
+    "ha": {
+      "overview": "Wannan ya yi kama da cutar blight ko ta murɗewar ganyen tumatir. Blight tana sa baƙaƙen tabo a ganye, murɗewar ganye kuma kwari ne ke yaɗa ta. Ka cire ka lalata ganyen ko shuke-shuken da suka fi lalacewa, ka kuma yi ban ruwa a ƙasa ba a kan ganye ba. Ka dasa tsirrai masu lafiya, ka bar tazara, kada ka riƙa dasa tumatir a wuri ɗaya kowace shekara. Ka tambayi jami'in noma na yankinka.",
+      "recognition": [
+        "blight ta tumatir, murɗewar ganyen tumatir, baƙaƙen tabo, tabo zagaye, fararen ƙwari"
+      ],
+      "recommended_actions": [
+        "Wannan rukuni ya haɗa alamomin blight da murɗewar ganye; ba cuta guda ɗaya ba ce. A duba ko akwai baƙaƙen tabo masu yaɗuwa ko sabon ganye ne kawai ke murɗewa, sannan a duba ƙarƙashin ganye don fararen ƙwari. A nemi gano cutar idan tana yaɗuwa."
+      ],
+      "when_to_escalate": [
+        "Idan alamomi suna yaɗuwa da sauri, sun shafi tsirrai da yawa, ko ba a tabbatar da cutar ba."
+      ]
+    }
+  },
+  "safety": {
+    "risk_level": "moderate",
+    "warnings": [
+      "Image classification is a screening aid, not a confirmed diagnosis.",
+      "Do not apply pesticide or chemical treatment based only on this record; seek locally appropriate extension guidance."
+    ],
+    "requires_professional_review": true,
+    "restricted_actions": [
+      "No pesticide product names, application rates or chemical-treatment instructions."
+    ]
+  },
+  "status": "draft",
+  "language": [
+    "en",
+    "ha"
+  ],
+  "provenance": {
+    "source_ids": [
+      "legacy_v21_advice"
+    ],
+    "created_at": "2026-12-22",
+    "review_notes": "Bilingual overview migrated from legacy app advice. Added retrieval keywords and conservative field guidance; content requires agronomist and Hausa-language review."
+  },
+  "tags": [
+    "nigeria",
+    "convnext-tiny-17-class",
+    "tomato",
+    "disease",
+    "tomato__blight_curl"
+  ]
+}

@@ -1,0 +1,80 @@
+{
+  "id": "vision.maize.msv",
+  "schema_version": "1.0.0",
+  "domain": "crop_protection",
+  "topic": "vision_class_advisory",
+  "title": {
+    "en": "Maize streak virus (MSV)",
+    "ha": "Maize streak virus (MSV) a masara"
+  },
+  "summary": {
+    "en": "This looks like maize streak virus, spread by small insects called leafhoppers. It causes yellow streaks along the leaves and stunted plants. Pull up sick plants early. Plant early, use tolerant varieties, and clear grass weeds near the field. Ask your extension officer for advice.",
+    "ha": "Wannan ya yi kama da cutar maize streak virus, wadda ƙananan kwari ke yaɗawa. Tana sa rawayen layuka a ganye kuma shuka ta tsaya ba ta girma. Ka tumɓuke shuke-shuken da suka kamu da wuri. Ka dasa da wuri, ka yi amfani da iri masu juriya, ka kuma kawar da ciyawa a kusa da gona. Ka tambayi jami'in noma na yankinka."
+  },
+  "applies_to": {
+    "crops": [
+      "maize"
+    ]
+  },
+  "geography": {
+    "country_codes": [
+      "NG"
+    ]
+  },
+  "content": {
+    "en": {
+      "overview": "This looks like maize streak virus, spread by small insects called leafhoppers. It causes yellow streaks along the leaves and stunted plants. Pull up sick plants early. Plant early, use tolerant varieties, and clear grass weeds near the field. Ask your extension officer for advice.",
+      "recognition": [
+        "maize streak virus, MSV, yellow vein streaks, narrow parallel lines, stunting, leafhopper"
+      ],
+      "recommended_actions": [
+        "Fine yellow streaks along leaf veins and stunting can suggest MSV, but confirmation is needed. Use locally recommended tolerant varieties, clean seed and monitor grass weeds and leafhoppers using integrated practices."
+      ],
+      "when_to_escalate": [
+        "Symptoms spread quickly, affect many plants, or the diagnosis is uncertain."
+      ]
+    },
+    "ha": {
+      "overview": "Wannan ya yi kama da cutar maize streak virus, wadda ƙananan kwari ke yaɗawa. Tana sa rawayen layuka a ganye kuma shuka ta tsaya ba ta girma. Ka tumɓuke shuke-shuken da suka kamu da wuri. Ka dasa da wuri, ka yi amfani da iri masu juriya, ka kuma kawar da ciyawa a kusa da gona. Ka tambayi jami'in noma na yankinka.",
+      "recognition": [
+        "maize streak virus, MSV, layukan rawaya a ganye, ƙarancin girma, leafhopper"
+      ],
+      "recommended_actions": [
+        "Ƙananan layukan rawaya tare da jijiyoyin ganye da ƙarancin girma na iya nuna MSV, amma ana buƙatar tabbaci. A yi iri mai juriya da aka ba da shawara, iri mai tsafta, sannan a kula da ciyawa da leafhopper ta hanyoyin haɗaka."
+      ],
+      "when_to_escalate": [
+        "Idan alamomi suna yaɗuwa da sauri, sun shafi tsirrai da yawa, ko ba a tabbatar da cutar ba."
+      ]
+    }
+  },
+  "safety": {
+    "risk_level": "moderate",
+    "warnings": [
+      "Image classification is a screening aid, not a confirmed diagnosis.",
+      "Do not apply pesticide or chemical treatment based only on this record; seek locally appropriate extension guidance."
+    ],
+    "requires_professional_review": true,
+    "restricted_actions": [
+      "No pesticide product names, application rates or chemical-treatment instructions."
+    ]
+  },
+  "status": "draft",
+  "language": [
+    "en",
+    "ha"
+  ],
+  "provenance": {
+    "source_ids": [
+      "legacy_v21_advice"
+    ],
+    "created_at": "2026-12-22",
+    "review_notes": "Bilingual overview migrated from legacy app advice. Added retrieval keywords and conservative field guidance; content requires agronomist and Hausa-language review."
+  },
+  "tags": [
+    "nigeria",
+    "convnext-tiny-17-class",
+    "maize",
+    "disease",
+    "maize__msv"
+  ]
+}

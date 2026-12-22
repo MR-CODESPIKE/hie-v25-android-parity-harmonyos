@@ -1,0 +1,18 @@
+[package]
+name = "hie"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+crate-type = ["rlib", "cdylib"]
+
+[features]
+neon = []   # enable on ARMv7 phones that have NEON
+
+[dependencies]
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+strip = true

@@ -1,0 +1,80 @@
+{
+  "id": "vision.tomato.healthy",
+  "schema_version": "1.0.0",
+  "domain": "crop_protection",
+  "topic": "vision_class_advisory",
+  "title": {
+    "en": "Healthy tomato",
+    "ha": "Tumatir mai lafiya"
+  },
+  "summary": {
+    "en": "This tomato leaf looks healthy. Keep checking your plants regularly.",
+    "ha": "Ganyen tumatir yana da lafiya. Ka ci gaba da duba shukokinka akai-akai."
+  },
+  "applies_to": {
+    "crops": [
+      "tomato"
+    ]
+  },
+  "geography": {
+    "country_codes": [
+      "NG"
+    ]
+  },
+  "content": {
+    "en": {
+      "overview": "This tomato leaf looks healthy. Keep checking your plants regularly.",
+      "recognition": [
+        "healthy tomato leaf, green tomato, no curl, no blight spots"
+      ],
+      "recommended_actions": [
+        "Inspect leaves, stems and fruit, not just one leaf. Check leaf undersides for whiteflies and look for mines or holes in fruit; continue regular scouting."
+      ],
+      "when_to_escalate": [
+        "Symptoms spread quickly, affect many plants, or the diagnosis is uncertain."
+      ]
+    },
+    "ha": {
+      "overview": "Ganyen tumatir yana da lafiya. Ka ci gaba da duba shukokinka akai-akai.",
+      "recognition": [
+        "ganyen tumatir mai lafiya, kore, babu murɗewa ko tabon blight"
+      ],
+      "recommended_actions": [
+        "A duba ganye, kara da ’ya’yan itace, ba ganye guda kawai ba. A duba ƙarƙashin ganye don fararen ƙwari da ramuka ko hanyoyin kwari a cikin ’ya’yan itace; a ci gaba da duba gona."
+      ],
+      "when_to_escalate": [
+        "Idan alamomi suna yaɗuwa da sauri, sun shafi tsirrai da yawa, ko ba a tabbatar da cutar ba."
+      ]
+    }
+  },
+  "safety": {
+    "risk_level": "moderate",
+    "warnings": [
+      "Image classification is a screening aid, not a confirmed diagnosis.",
+      "Do not apply pesticide or chemical treatment based only on this record; seek locally appropriate extension guidance."
+    ],
+    "requires_professional_review": true,
+    "restricted_actions": [
+      "No pesticide product names, application rates or chemical-treatment instructions."
+    ]
+  },
+  "status": "draft",
+  "language": [
+    "en",
+    "ha"
+  ],
+  "provenance": {
+    "source_ids": [
+      "legacy_v21_advice"
+    ],
+    "created_at": "2026-12-22",
+    "review_notes": "Bilingual overview migrated from legacy app advice. Added retrieval keywords and conservative field guidance; content requires agronomist and Hausa-language review."
+  },
+  "tags": [
+    "nigeria",
+    "convnext-tiny-17-class",
+    "tomato",
+    "healthy",
+    "tomato__healthy"
+  ]
+}

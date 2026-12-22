@@ -1,0 +1,159 @@
+name: harmonyos-next-hap
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'harmonyos-next/**'
+      - 'tools/**'
+      - 'src/**'
+      - 'Cargo.toml'
+      - '.github/workflows/harmonyos-next.yml'
+
+# Match android.yml: prepare the exact same converted model bundle on a
+# GitHub-hosted runner, then place it in HarmonyOS rawfile assets before HAP.
+jobs:
+  prepare-models:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Restore the converted model bundle
+        id: bundle
+        uses: actions/cache/restore@v4
+        with:
+          path: bundle
+          key: models-${{ hashFiles('tools/*.py', 'src/**/*.rs', 'Cargo.toml') }}
+
+      - name: Set up Python
+        if: steps.bundle.outputs.cache-hit != 'true'
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install model conversion dependencies
+        if: steps.bundle.outputs.cache-hit != 'true'
+        run: |
+          python -m pip install --upgrade pip
+          pip install --quiet torch --index-url https://download.pytorch.org/whl/cpu
+          pip install --quiet transformers huggingface_hub scipy numpy
+
+      - name: Build HIE model packer
+        if: steps.bundle.outputs.cache-hit != 'true'
+        run: |
+          rustup update stable
+          cargo build --release --bins
+
+      - name: Download and convert the same public models as Android
+        if: steps.bundle.outputs.cache-hit != 'true'
+        run: |
+          set -euo pipefail
+          M=bundle/models
+          mkdir -p "$M/tts"
+          python tools/ci_download.py work
+          python tools/convert.py work/crop.pt work/class_names.json "$M/crop.hie"
+          python tools/tts_config.py work/tts_src work/tts_src/tts.cfg
+          for n in acoustic_encoder acoustic_decoder vocoder; do
+            target/release/pack onnx "work/tts_src/$n.onnx" "$M/tts/$n.hpk" --int8
+          done
+          cp work/tts_src/tts.cfg "$M/tts/"
+          python tools/moonshine_convert.py work/asr --no-ref
+          target/release/pack asr work/asr/asr.bin "$M/asr.hpk" --int8
+          cp work/asr/asr_vocab.txt "$M/"
+
+      - name: Download and convert the private text model
+        if: steps.bundle.outputs.cache-hit != 'true'
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          set -euo pipefail
+          python tools/llama_convert.py work/llm --no-ref
+          target/release/pack llm work/llm/llm.bin bundle/models/llm.hpk --int8
+          cp work/llm/llm_tok.txt bundle/models/
+
+      - name: Validate required model bundle
+        run: |
+          set -euo pipefail
+          test -s bundle/models/crop.hie
+          test -s bundle/models/asr.hpk
+          test -s bundle/models/asr_vocab.txt
+          test -s bundle/models/tts/tts.cfg
+          test -s bundle/models/tts/acoustic_encoder.hpk
+          test -s bundle/models/tts/acoustic_decoder.hpk
+          test -s bundle/models/tts/vocoder.hpk
+          if [ ! -s bundle/models/llm.hpk ] || [ ! -s bundle/models/llm_tok.txt ]; then
+            echo '::error::Private LLM files are missing. Set HF_TOKEN and check access; refusing to publish an incomplete HAP.'
+            exit 1
+          fi
+          find bundle/models -type f -print0 | sort -z | xargs -0 sha256sum > bundle/models/SHA256SUMS
+          du -sh bundle/models/* | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Save converted model cache
+        if: steps.bundle.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: bundle
+          key: models-${{ hashFiles('tools/*.py', 'src/**/*.rs', 'Cargo.toml') }}
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hie-model-bundle
+          path: bundle/models/
+          if-no-files-found: error
+          retention-days: 7
+
+  build-hap:
+    needs: prepare-models
+    # DevEco/HarmonyOS CLI tools and OHOS NDK are not preinstalled on hosted runners.
+    # Keep this runner label until Huawei's CLI/SDK can be provisioned reproducibly.
+    runs-on: [self-hosted, linux, harmonyos-deveco]
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: harmonyos-next
+    env:
+      DEVECO_SDK_HOME: ${{ vars.DEVECO_SDK_HOME }}
+      HVIGORW: ${{ vars.HVIGORW }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: hie-model-bundle
+          path: harmonyos-next/entry/src/main/resources/rawfile/models
+
+      - name: Verify HarmonyOS build toolchain and native library
+        run: |
+          set -euo pipefail
+          test -n "$DEVECO_SDK_HOME"
+          test -x "$HVIGORW"
+          test -d "$DEVECO_SDK_HOME"
+          java -version
+          "$HVIGORW" --version
+          test -s entry/src/main/cpp/third_party/arm64-v8a/libhie.so || { echo 'Missing OHOS-target libhie.so'; exit 1; }
+
+      - name: Verify bundled model parity and checksums
+        run: |
+          set -euo pipefail
+          cd entry/src/main/resources/rawfile/models
+          sha256sum -c SHA256SUMS
+          test -s crop.hie
+          test -s asr.hpk
+          test -s asr_vocab.txt
+          test -s tts/tts.cfg
+          test -s llm.hpk
+          test -s llm_tok.txt
+          cd ../../../../../../
+          python3 tools/check_corpus.py
+
+      - name: Build HarmonyOS NEXT HAP
+        run: |
+          "$HVIGORW" assembleHap --mode module -p module=entry@default -p product=default -p buildMode=debug --no-daemon
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hie-harmonyos-next-hap
+          path: harmonyos-next/entry/build/**/*.hap
+          if-no-files-found: error
+          retention-days: 14

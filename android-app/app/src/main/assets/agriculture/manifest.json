@@ -1,0 +1,12 @@
+{
+  "package_id": "ng.hie.agriculture",
+  "package_version": "0.1.0",
+  "schema_version": "1.0.0",
+  "language_codes": ["en", "ha"],
+  "default_language": "en",
+  "primary_country": "NG",
+  "offline_first": true,
+  "modules": ["crop_production", "crop_protection", "soil_water", "farm_management", "livestock", "aquaculture", "farm_economics", "post_harvest"],
+  "record_statuses": ["draft", "reviewed", "verified", "deprecated"],
+  "notes": "Foundation package. Empty knowledge modules are intentional; missing entries do not mean a topic is unsupported."
+}

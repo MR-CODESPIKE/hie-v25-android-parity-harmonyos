@@ -1,0 +1,80 @@
+{
+  "id": "vision.maize.fall_armyworm",
+  "schema_version": "1.0.0",
+  "domain": "crop_protection",
+  "topic": "vision_class_advisory",
+  "title": {
+    "en": "Fall armyworm in maize",
+    "ha": "Fall armyworm a masara"
+  },
+  "summary": {
+    "en": "This looks like damage from fall armyworm, a caterpillar that eats maize leaves and hides in the centre of the plant. Check your field every few days, especially early in the season. Pick the caterpillars and egg clusters by hand and destroy them. Ask your extension officer about safe control methods.",
+    "ha": "Wannan ya yi kama da lalacewar da tsutsar fall armyworm ke yi wa masara. Tana cin ganye kuma tana ɓoye a tsakiyar shukar. Ka riƙa duba gonarka bayan 'yan kwanaki kaɗan, musamman a farkon girma. Ka ɗebi tsutsotsin da ƙwan da suka yi da hannu ka kashe su. Ka tambayi jami'in noma na yankinka game da hanyoyin kawar da su masu aminci."
+  },
+  "applies_to": {
+    "crops": [
+      "maize"
+    ]
+  },
+  "geography": {
+    "country_codes": [
+      "NG"
+    ]
+  },
+  "content": {
+    "en": {
+      "overview": "This looks like damage from fall armyworm, a caterpillar that eats maize leaves and hides in the centre of the plant. Check your field every few days, especially early in the season. Pick the caterpillars and egg clusters by hand and destroy them. Ask your extension officer about safe control methods.",
+      "recognition": [
+        "fall armyworm, FAW, maize caterpillar, holes, windowing, frass in whorl, egg masses"
+      ],
+      "recommended_actions": [
+        "Check the maize whorl for caterpillars, egg masses and fresh frass. Scout often, especially in young crops. Hand-remove egg masses or larvae when safe and practical; seek local integrated pest-management advice for severe damage."
+      ],
+      "when_to_escalate": [
+        "Symptoms spread quickly, affect many plants, or the diagnosis is uncertain."
+      ]
+    },
+    "ha": {
+      "overview": "Wannan ya yi kama da lalacewar da tsutsar fall armyworm ke yi wa masara. Tana cin ganye kuma tana ɓoye a tsakiyar shukar. Ka riƙa duba gonarka bayan 'yan kwanaki kaɗan, musamman a farkon girma. Ka ɗebi tsutsotsin da ƙwan da suka yi da hannu ka kashe su. Ka tambayi jami'in noma na yankinka game da hanyoyin kawar da su masu aminci.",
+      "recognition": [
+        "fall armyworm, tsutsar masara, ramukan ganye, datti a tsakiyar masara, ƙwai"
+      ],
+      "recommended_actions": [
+        "A duba tsakiyar masara don tsutsotsi, ƙwai da dattin kwari. A riƙa duba gona, musamman masara ƙarama. A cire ƙwai ko tsutsotsi da hannu idan yana da aminci; idan lalacewa ta yi yawa a nemi shawarar kula da kwari daga jami’in noma."
+      ],
+      "when_to_escalate": [
+        "Idan alamomi suna yaɗuwa da sauri, sun shafi tsirrai da yawa, ko ba a tabbatar da cutar ba."
+      ]
+    }
+  },
+  "safety": {
+    "risk_level": "moderate",
+    "warnings": [
+      "Image classification is a screening aid, not a confirmed diagnosis.",
+      "Do not apply pesticide or chemical treatment based only on this record; seek locally appropriate extension guidance."
+    ],
+    "requires_professional_review": true,
+    "restricted_actions": [
+      "No pesticide product names, application rates or chemical-treatment instructions."
+    ]
+  },
+  "status": "draft",
+  "language": [
+    "en",
+    "ha"
+  ],
+  "provenance": {
+    "source_ids": [
+      "legacy_v21_advice"
+    ],
+    "created_at": "2026-12-22",
+    "review_notes": "Bilingual overview migrated from legacy app advice. Added retrieval keywords and conservative field guidance; content requires agronomist and Hausa-language review."
+  },
+  "tags": [
+    "nigeria",
+    "convnext-tiny-17-class",
+    "maize",
+    "pest",
+    "maize__fall_armyworm"
+  ]
+}

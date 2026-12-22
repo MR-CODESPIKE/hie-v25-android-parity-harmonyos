@@ -1,0 +1,9 @@
+target/
+*.pt
+*.hie
+*.hpk
+android-app/app/src/main/assets/models/
+android-app/app/src/main/jniLibs/*/
+android-app/.gradle/
+android-app/app/build/
+android-app/build/

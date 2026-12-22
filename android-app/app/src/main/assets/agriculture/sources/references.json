@@ -1,0 +1,19 @@
+{
+  "source_registry_version": "1.0.0",
+  "sources": [
+    {
+      "id": "legacy_v21_advice",
+      "publisher": "HIE project",
+      "title": "Legacy v21 bilingual crop-class advice file",
+      "identifier": "android-app/app/src/main/assets/advice.json",
+      "publication_date": null,
+      "geographic_relevance": [
+        "Nigeria"
+      ],
+      "source_type": "internal_legacy_content",
+      "verification": "unverified",
+      "notes": "Migration provenance only; not an independent agronomic evidence source."
+    }
+  ],
+  "policy": "Register identifiable sources and record which claims they support. Include publisher, title, stable URL or identifier, publication/revision date when available, and geographic relevance."
+}

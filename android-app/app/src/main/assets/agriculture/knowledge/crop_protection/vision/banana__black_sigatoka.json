@@ -1,0 +1,80 @@
+{
+  "id": "vision.banana.black_sigatoka",
+  "schema_version": "1.0.0",
+  "domain": "crop_protection",
+  "topic": "vision_class_advisory",
+  "title": {
+    "en": "Banana black Sigatoka",
+    "ha": "Black Sigatoka ta ayaba"
+  },
+  "summary": {
+    "en": "This looks like black sigatoka, a fungal disease of banana leaves. Cut off the badly affected leaves and take them away from the field. Keep weeds down, give the plants space so air can pass, and plant only healthy suckers. Ask your agricultural extension officer about resistant varieties and approved treatment.",
+    "ha": "Wannan ya yi kama da cutar black sigatoka, cutar naman gwari ta ganyen ayaba. Ka yanke ganyen da cutar ta fi shafa ka kai su nesa da gona. Ka riƙa sare ciyayi, ka bar tazara tsakanin shuke-shuke, ka kuma dasa tsiron ayaba mai lafiya kawai. Ka tambayi jami'in noma na yankinka game da iri masu juriya da maganin da aka amince da shi."
+  },
+  "applies_to": {
+    "crops": [
+      "banana"
+    ]
+  },
+  "geography": {
+    "country_codes": [
+      "NG"
+    ]
+  },
+  "content": {
+    "en": {
+      "overview": "This looks like black sigatoka, a fungal disease of banana leaves. Cut off the badly affected leaves and take them away from the field. Keep weeds down, give the plants space so air can pass, and plant only healthy suckers. Ask your agricultural extension officer about resistant varieties and approved treatment.",
+      "recognition": [
+        "black sigatoka, banana leaf streak, dark streaks, black spots, yellowing, leaf drying"
+      ],
+      "recommended_actions": [
+        "Inspect multiple leaves for spreading dark streaks. Remove dead heavily affected leaves where practical, improve airflow, keep the field clean, and ask an extension officer to confirm before treatment."
+      ],
+      "when_to_escalate": [
+        "Symptoms spread quickly, affect many plants, or the diagnosis is uncertain."
+      ]
+    },
+    "ha": {
+      "overview": "Wannan ya yi kama da cutar black sigatoka, cutar naman gwari ta ganyen ayaba. Ka yanke ganyen da cutar ta fi shafa ka kai su nesa da gona. Ka riƙa sare ciyayi, ka bar tazara tsakanin shuke-shuke, ka kuma dasa tsiron ayaba mai lafiya kawai. Ka tambayi jami'in noma na yankinka game da iri masu juriya da maganin da aka amince da shi.",
+      "recognition": [
+        "black sigatoka, tabon baki, layukan ganye, baƙaƙen tabo, rawayen ganye"
+      ],
+      "recommended_actions": [
+        "Duba ganye da yawa don ganin ko baƙaƙen layuka suna yaɗuwa. Cire matattun ganye masu tsananin kamuwa idan ya dace, inganta iska tsakanin tsirrai, tsaftace gona, sannan a nemi jami’in noma ya tabbatar kafin magani."
+      ],
+      "when_to_escalate": [
+        "Idan alamomi suna yaɗuwa da sauri, sun shafi tsirrai da yawa, ko ba a tabbatar da cutar ba."
+      ]
+    }
+  },
+  "safety": {
+    "risk_level": "moderate",
+    "warnings": [
+      "Image classification is a screening aid, not a confirmed diagnosis.",
+      "Do not apply pesticide or chemical treatment based only on this record; seek locally appropriate extension guidance."
+    ],
+    "requires_professional_review": true,
+    "restricted_actions": [
+      "No pesticide product names, application rates or chemical-treatment instructions."
+    ]
+  },
+  "status": "draft",
+  "language": [
+    "en",
+    "ha"
+  ],
+  "provenance": {
+    "source_ids": [
+      "legacy_v21_advice"
+    ],
+    "created_at": "2026-12-22",
+    "review_notes": "Bilingual overview migrated from legacy app advice. Added retrieval keywords and conservative field guidance; content requires agronomist and Hausa-language review."
+  },
+  "tags": [
+    "nigeria",
+    "convnext-tiny-17-class",
+    "banana",
+    "disease",
+    "banana__black_sigatoka"
+  ]
+}

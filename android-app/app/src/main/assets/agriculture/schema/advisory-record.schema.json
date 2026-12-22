@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hie.ng/schemas/advisory-record-1.0.0.json",
+  "title": "HIE Agricultural Advisory Record",
+  "description": "Versioned bilingual, evidence-aware agricultural knowledge record.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "domain", "topic", "title", "content", "status", "language", "provenance"],
+  "properties": {
+    "id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{2,119}$"},
+    "schema_version": {"type": "string", "default": "1.0.0"},
+    "domain": {"type": "string", "enum": ["crop_production", "crop_protection", "soil_water", "farm_management", "livestock", "aquaculture", "farm_economics", "post_harvest"]},
+    "topic": {"type": "string", "minLength": 2},
+    "title": {"$ref": "#/$defs/bilingual_text"},
+    "summary": {"$ref": "#/$defs/optional_bilingual_text"},
+    "applies_to": {"type": "object", "additionalProperties": false, "properties": {"crops": {"type": "array", "items": {"type": "string"}, "uniqueItems": true}, "livestock": {"type": "array", "items": {"type": "string"}, "uniqueItems": true}, "production_systems": {"type": "array", "items": {"type": "string"}, "uniqueItems": true}, "growth_stages": {"type": "array", "items": {"type": "string"}, "uniqueItems": true}}},
+    "geography": {"type": "object", "additionalProperties": false, "properties": {"country_codes": {"type": "array", "items": {"type": "string", "pattern": "^[A-Z]{2}$"}, "uniqueItems": true}, "states": {"type": "array", "items": {"type": "string"}, "uniqueItems": true}, "lgas": {"type": "array", "items": {"type": "string"}, "uniqueItems": true}, "agroecological_zones": {"type": "array", "items": {"type": "string"}, "uniqueItems": true}, "season_context": {"type": "array", "items": {"type": "string", "enum": ["rainy", "dry", "irrigated", "all_year", "harmattan_transition"]}, "uniqueItems": true}}},
+    "content": {"type": "object", "required": ["en", "ha"], "additionalProperties": false, "properties": {"en": {"$ref": "#/$defs/localized_content"}, "ha": {"$ref": "#/$defs/localized_content"}}},
+    "safety": {"type": "object", "additionalProperties": false, "properties": {"risk_level": {"type": "string", "enum": ["low", "moderate", "high", "critical"]}, "warnings": {"type": "array", "items": {"type": "string"}}, "requires_professional_review": {"type": "boolean"}, "restricted_actions": {"type": "array", "items": {"type": "string"}}}},
+    "status": {"type": "string", "enum": ["draft", "reviewed", "verified", "deprecated"]},
+    "language": {"const": ["en", "ha"]},
+    "provenance": {"type": "object", "required": ["source_ids", "created_at"], "additionalProperties": false, "properties": {"source_ids": {"type": "array", "items": {"type": "string"}, "minItems": 1, "uniqueItems": true}, "created_at": {"type": "string", "format": "date"}, "updated_at": {"type": "string", "format": "date"}, "reviewed_at": {"type": "string", "format": "date"}, "reviewer_role": {"type": "string"}, "review_notes": {"type": "string"}}},
+    "tags": {"type": "array", "items": {"type": "string"}, "uniqueItems": true}
+  },
+  "$defs": {
+    "bilingual_text": {"type": "object", "required": ["en", "ha"], "additionalProperties": false, "properties": {"en": {"type": "string", "minLength": 1}, "ha": {"type": "string", "minLength": 1}}},
+    "optional_bilingual_text": {"type": "object", "additionalProperties": false, "properties": {"en": {"type": "string"}, "ha": {"type": "string"}}},
+    "localized_content": {"type": "object", "additionalProperties": false, "properties": {"overview": {"type": "string"}, "recognition": {"type": "array", "items": {"type": "string"}}, "possible_causes": {"type": "array", "items": {"type": "string"}}, "recommended_actions": {"type": "array", "items": {"type": "string"}}, "prevention": {"type": "array", "items": {"type": "string"}}, "when_to_escalate": {"type": "array", "items": {"type": "string"}}, "questions_to_ask": {"type": "array", "items": {"type": "string"}}, "sources_note": {"type": "string"}}}
+  }
+}

@@ -1,0 +1,7 @@
+cmake_minimum_required(VERSION 3.4.1)
+project(hie_native)
+add_library(hie SHARED IMPORTED)
+set_target_properties(hie PROPERTIES IMPORTED_LOCATION ${CMAKE_CURRENT_SOURCE_DIR}/third_party/arm64-v8a/libhie.so)
+add_library(entry SHARED napi_init.cpp)
+target_include_directories(entry PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+target_link_libraries(entry PUBLIC hie libace_napi.z.so)

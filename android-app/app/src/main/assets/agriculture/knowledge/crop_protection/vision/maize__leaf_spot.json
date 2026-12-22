@@ -1,0 +1,80 @@
+{
+  "id": "vision.maize.leaf_spot",
+  "schema_version": "1.0.0",
+  "domain": "crop_protection",
+  "topic": "vision_class_advisory",
+  "title": {
+    "en": "Maize leaf spot",
+    "ha": "Tabon ganyen masara"
+  },
+  "summary": {
+    "en": "This looks like a leaf spot disease of maize, caused by fungi or bacteria. Rotate maize with other crops, and bury or remove old plants after harvest. Space the plants so air can pass, and use resistant varieties. Ask your extension officer if it spreads.",
+    "ha": "Wannan ya yi kama da cutar tabon ganye ta masara. Naman gwari ko ƙwayoyin cuta ne ke haddasa ta. Ka canza amfanin gona a gonarka kowace shekara, ka kuma binne ko ka kwashe tsofaffin shuke-shuke bayan girbi. Ka bar tazara tsakanin shuke-shuke, ka yi amfani da iri masu juriya. Idan cutar ta yaɗu, ka tuntuɓi jami'in noma na yankinka."
+  },
+  "applies_to": {
+    "crops": [
+      "maize"
+    ]
+  },
+  "geography": {
+    "country_codes": [
+      "NG"
+    ]
+  },
+  "content": {
+    "en": {
+      "overview": "This looks like a leaf spot disease of maize, caused by fungi or bacteria. Rotate maize with other crops, and bury or remove old plants after harvest. Space the plants so air can pass, and use resistant varieties. Ask your extension officer if it spreads.",
+      "recognition": [
+        "maize leaf spot, brown spots, tan spots, round or elongated spots on maize"
+      ],
+      "recommended_actions": [
+        "Leaf spot describes a symptom, not one confirmed cause. Photograph both sides of leaves, track spread, rotate crops and use clean seed. Seek diagnosis before choosing a treatment."
+      ],
+      "when_to_escalate": [
+        "Symptoms spread quickly, affect many plants, or the diagnosis is uncertain."
+      ]
+    },
+    "ha": {
+      "overview": "Wannan ya yi kama da cutar tabon ganye ta masara. Naman gwari ko ƙwayoyin cuta ne ke haddasa ta. Ka canza amfanin gona a gonarka kowace shekara, ka kuma binne ko ka kwashe tsofaffin shuke-shuke bayan girbi. Ka bar tazara tsakanin shuke-shuke, ka yi amfani da iri masu juriya. Idan cutar ta yaɗu, ka tuntuɓi jami'in noma na yankinka.",
+      "recognition": [
+        "tabon ganyen masara, ƙananan tabo ruwan kasa, tabon zagaye ko dogo"
+      ],
+      "recommended_actions": [
+        "Leaf spot suna ne na alama, ba takamaiman sanadin cuta ba. A ɗauki hoton ɓangarorin ganye biyu, a lura da yaɗuwa, a juya amfanin gona kuma a yi iri mai tsafta. A nemi gano cutar kafin zaɓen magani."
+      ],
+      "when_to_escalate": [
+        "Idan alamomi suna yaɗuwa da sauri, sun shafi tsirrai da yawa, ko ba a tabbatar da cutar ba."
+      ]
+    }
+  },
+  "safety": {
+    "risk_level": "moderate",
+    "warnings": [
+      "Image classification is a screening aid, not a confirmed diagnosis.",
+      "Do not apply pesticide or chemical treatment based only on this record; seek locally appropriate extension guidance."
+    ],
+    "requires_professional_review": true,
+    "restricted_actions": [
+      "No pesticide product names, application rates or chemical-treatment instructions."
+    ]
+  },
+  "status": "draft",
+  "language": [
+    "en",
+    "ha"
+  ],
+  "provenance": {
+    "source_ids": [
+      "legacy_v21_advice"
+    ],
+    "created_at": "2026-12-22",
+    "review_notes": "Bilingual overview migrated from legacy app advice. Added retrieval keywords and conservative field guidance; content requires agronomist and Hausa-language review."
+  },
+  "tags": [
+    "nigeria",
+    "convnext-tiny-17-class",
+    "maize",
+    "disease",
+    "maize__leaf_spot"
+  ]
+}

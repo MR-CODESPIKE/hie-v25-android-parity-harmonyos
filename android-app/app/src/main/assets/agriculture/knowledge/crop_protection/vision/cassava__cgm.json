@@ -1,0 +1,80 @@
+{
+  "id": "vision.cassava.cgm",
+  "schema_version": "1.0.0",
+  "domain": "crop_protection",
+  "topic": "vision_class_advisory",
+  "title": {
+    "en": "Cassava green mite",
+    "ha": "Green mite na rogo"
+  },
+  "summary": {
+    "en": "This looks like damage from cassava green mite, a tiny pest that feeds on new leaves. The new leaves turn yellow, shrink and fall. Plant early in the rains, use cuttings from healthy plants, and keep the field free of weeds. Ask your extension officer about tolerant varieties.",
+    "ha": "Wannan ya yi kama da lalacewar da ƙaramin kwaro mai suna cassava green mite ke yi wa ganyen rogo. Sababbin ganye suna zama rawaya, su yi ƙanƙanta, su kuma zube. Ka dasa da wuri a lokacin damina, ka yi amfani da tsinken rogo daga shuka mai lafiya, ka kuma kiyaye gonarka daga ciyayi. Ka tambayi jami'in noma na yankinka game da iri masu juriya."
+  },
+  "applies_to": {
+    "crops": [
+      "cassava"
+    ]
+  },
+  "geography": {
+    "country_codes": [
+      "NG"
+    ]
+  },
+  "content": {
+    "en": {
+      "overview": "This looks like damage from cassava green mite, a tiny pest that feeds on new leaves. The new leaves turn yellow, shrink and fall. Plant early in the rains, use cuttings from healthy plants, and keep the field free of weeds. Ask your extension officer about tolerant varieties.",
+      "recognition": [
+        "cassava green mite, CGM, tiny mites, distorted young leaves, curled leaves, yellow new growth"
+      ],
+      "recommended_actions": [
+        "Inspect the underside of young leaves and growing tips for tiny mites. Mite damage can resemble virus or nutrient problems, so get confirmation before treatment. Conserve natural enemies and use clean planting material."
+      ],
+      "when_to_escalate": [
+        "Symptoms spread quickly, affect many plants, or the diagnosis is uncertain."
+      ]
+    },
+    "ha": {
+      "overview": "Wannan ya yi kama da lalacewar da ƙaramin kwaro mai suna cassava green mite ke yi wa ganyen rogo. Sababbin ganye suna zama rawaya, su yi ƙanƙanta, su kuma zube. Ka dasa da wuri a lokacin damina, ka yi amfani da tsinken rogo daga shuka mai lafiya, ka kuma kiyaye gonarka daga ciyayi. Ka tambayi jami'in noma na yankinka game da iri masu juriya.",
+      "recognition": [
+        "green mite na rogo, ƙananan ƙwari, murɗewar sabon ganye, rawayen sabon ganye"
+      ],
+      "recommended_actions": [
+        "A duba ƙarƙashin sababbin ganye da kan tsiro don ƙananan ƙwari. Lalacewar mite na iya kama da cutar ƙwayar cuta ko ƙarancin abinci, don haka a nemi tabbaci kafin magani. A kiyaye ƙwari masu amfani kuma a yi amfani da yankan rogo mai lafiya."
+      ],
+      "when_to_escalate": [
+        "Idan alamomi suna yaɗuwa da sauri, sun shafi tsirrai da yawa, ko ba a tabbatar da cutar ba."
+      ]
+    }
+  },
+  "safety": {
+    "risk_level": "moderate",
+    "warnings": [
+      "Image classification is a screening aid, not a confirmed diagnosis.",
+      "Do not apply pesticide or chemical treatment based only on this record; seek locally appropriate extension guidance."
+    ],
+    "requires_professional_review": true,
+    "restricted_actions": [
+      "No pesticide product names, application rates or chemical-treatment instructions."
+    ]
+  },
+  "status": "draft",
+  "language": [
+    "en",
+    "ha"
+  ],
+  "provenance": {
+    "source_ids": [
+      "legacy_v21_advice"
+    ],
+    "created_at": "2026-12-22",
+    "review_notes": "Bilingual overview migrated from legacy app advice. Added retrieval keywords and conservative field guidance; content requires agronomist and Hausa-language review."
+  },
+  "tags": [
+    "nigeria",
+    "convnext-tiny-17-class",
+    "cassava",
+    "pest",
+    "cassava__cgm"
+  ]
+}

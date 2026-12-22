@@ -1,0 +1,80 @@
+{
+  "id": "vision.cassava.healthy",
+  "schema_version": "1.0.0",
+  "domain": "crop_protection",
+  "topic": "vision_class_advisory",
+  "title": {
+    "en": "Healthy cassava",
+    "ha": "Rogo mai lafiya"
+  },
+  "summary": {
+    "en": "This cassava leaf looks healthy. Keep checking your plants regularly.",
+    "ha": "Ganyen rogo yana da lafiya. Ka ci gaba da duba shukokinka akai-akai."
+  },
+  "applies_to": {
+    "crops": [
+      "cassava"
+    ]
+  },
+  "geography": {
+    "country_codes": [
+      "NG"
+    ]
+  },
+  "content": {
+    "en": {
+      "overview": "This cassava leaf looks healthy. Keep checking your plants regularly.",
+      "recognition": [
+        "healthy cassava leaf, green cassava, no mosaic, no distortion"
+      ],
+      "recommended_actions": [
+        "Inspect several plants because healthy-looking leaves do not guarantee healthy roots. Use clean cuttings from trusted sources and watch for mosaic, leaf distortion, wilting and root discoloration."
+      ],
+      "when_to_escalate": [
+        "Symptoms spread quickly, affect many plants, or the diagnosis is uncertain."
+      ]
+    },
+    "ha": {
+      "overview": "Ganyen rogo yana da lafiya. Ka ci gaba da duba shukokinka akai-akai.",
+      "recognition": [
+        "ganyen rogo mai lafiya, kore, babu mosaic, babu murɗewa"
+      ],
+      "recommended_actions": [
+        "A duba tsirrai da yawa domin ganye mai kyau ba ya tabbatar da lafiyar saiwa. A yi amfani da yankan rogo daga amintaccen tushe, a lura da mosaic, murɗewar ganye, bushewa da canjin launin saiwa."
+      ],
+      "when_to_escalate": [
+        "Idan alamomi suna yaɗuwa da sauri, sun shafi tsirrai da yawa, ko ba a tabbatar da cutar ba."
+      ]
+    }
+  },
+  "safety": {
+    "risk_level": "moderate",
+    "warnings": [
+      "Image classification is a screening aid, not a confirmed diagnosis.",
+      "Do not apply pesticide or chemical treatment based only on this record; seek locally appropriate extension guidance."
+    ],
+    "requires_professional_review": true,
+    "restricted_actions": [
+      "No pesticide product names, application rates or chemical-treatment instructions."
+    ]
+  },
+  "status": "draft",
+  "language": [
+    "en",
+    "ha"
+  ],
+  "provenance": {
+    "source_ids": [
+      "legacy_v21_advice"
+    ],
+    "created_at": "2026-12-22",
+    "review_notes": "Bilingual overview migrated from legacy app advice. Added retrieval keywords and conservative field guidance; content requires agronomist and Hausa-language review."
+  },
+  "tags": [
+    "nigeria",
+    "convnext-tiny-17-class",
+    "cassava",
+    "healthy",
+    "cassava__healthy"
+  ]
+}

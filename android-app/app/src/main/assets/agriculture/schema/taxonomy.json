@@ -1,0 +1,21 @@
+{
+  "taxonomy_version": "1.0.0",
+  "domains": {
+    "crop_production": ["crop_profile", "variety_selection", "planting", "growth_stage", "harvesting"],
+    "crop_protection": ["disease", "pest", "weed", "nutrient_disorder", "abiotic_stress", "integrated_management"],
+    "soil_water": ["soil_testing", "soil_fertility", "soil_conservation", "irrigation", "drainage", "water_quality"],
+    "farm_management": ["farm_planning", "equipment", "labor", "record_keeping", "climate_adaptation"],
+    "livestock": ["cattle", "sheep", "goats", "poultry", "animal_housing", "feeding", "biosecurity", "animal_health"],
+    "aquaculture": ["species_selection", "pond_management", "water_quality", "feeding", "harvesting"],
+    "farm_economics": ["budgeting", "costs", "yield_estimation", "pricing", "marketing", "risk_management"],
+    "post_harvest": ["maturity", "handling", "drying", "storage", "processing", "food_safety"]
+  },
+  "geography": {
+    "country_code": "NG",
+    "admin_levels": ["state", "lga", "community"],
+    "agroecological_context": ["humid_forest", "derived_savanna", "guinea_savanna", "sudan_savanna", "sahel_savanna", "montane"],
+    "season_context": ["rainy", "dry", "irrigated", "all_year", "harmattan_transition"]
+  },
+  "languages": {"en": "English", "ha": "Hausa"},
+  "statuses": ["draft", "reviewed", "verified", "deprecated"]
+}

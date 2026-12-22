@@ -1,0 +1,80 @@
+{
+  "id": "vision.maize.healthy",
+  "schema_version": "1.0.0",
+  "domain": "crop_protection",
+  "topic": "vision_class_advisory",
+  "title": {
+    "en": "Healthy maize",
+    "ha": "Masara mai lafiya"
+  },
+  "summary": {
+    "en": "This maize leaf looks healthy. Keep checking your plants regularly, especially for caterpillars.",
+    "ha": "Ganyen masara yana da lafiya. Ka ci gaba da duba shukokinka akai-akai, musamman don tsutsotsi."
+  },
+  "applies_to": {
+    "crops": [
+      "maize"
+    ]
+  },
+  "geography": {
+    "country_codes": [
+      "NG"
+    ]
+  },
+  "content": {
+    "en": {
+      "overview": "This maize leaf looks healthy. Keep checking your plants regularly, especially for caterpillars.",
+      "recognition": [
+        "healthy maize leaf, green maize, no streaks, no holes"
+      ],
+      "recommended_actions": [
+        "Continue field scouting. Check the whorl for caterpillars and inspect leaves for streaks, spots and yellowing; a healthy leaf photo cannot rule out problems elsewhere."
+      ],
+      "when_to_escalate": [
+        "Symptoms spread quickly, affect many plants, or the diagnosis is uncertain."
+      ]
+    },
+    "ha": {
+      "overview": "Ganyen masara yana da lafiya. Ka ci gaba da duba shukokinka akai-akai, musamman don tsutsotsi.",
+      "recognition": [
+        "ganyen masara mai lafiya, kore, babu layuka ko ramuka"
+      ],
+      "recommended_actions": [
+        "A ci gaba da duba gona. A duba tsakiyar masara don tsutsotsi, sannan a lura da layuka, tabo da rawayen ganye; hoton ganye mai kyau ba ya kawar da yiwuwar matsala a wani wuri."
+      ],
+      "when_to_escalate": [
+        "Idan alamomi suna yaɗuwa da sauri, sun shafi tsirrai da yawa, ko ba a tabbatar da cutar ba."
+      ]
+    }
+  },
+  "safety": {
+    "risk_level": "moderate",
+    "warnings": [
+      "Image classification is a screening aid, not a confirmed diagnosis.",
+      "Do not apply pesticide or chemical treatment based only on this record; seek locally appropriate extension guidance."
+    ],
+    "requires_professional_review": true,
+    "restricted_actions": [
+      "No pesticide product names, application rates or chemical-treatment instructions."
+    ]
+  },
+  "status": "draft",
+  "language": [
+    "en",
+    "ha"
+  ],
+  "provenance": {
+    "source_ids": [
+      "legacy_v21_advice"
+    ],
+    "created_at": "2026-12-22",
+    "review_notes": "Bilingual overview migrated from legacy app advice. Added retrieval keywords and conservative field guidance; content requires agronomist and Hausa-language review."
+  },
+  "tags": [
+    "nigeria",
+    "convnext-tiny-17-class",
+    "maize",
+    "healthy",
+    "maize__healthy"
+  ]
+}

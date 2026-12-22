@@ -1,0 +1,80 @@
+{
+  "id": "vision.maize.mln",
+  "schema_version": "1.0.0",
+  "domain": "crop_protection",
+  "topic": "vision_class_advisory",
+  "title": {
+    "en": "Maize lethal necrosis (MLN)",
+    "ha": "Maize lethal necrosis (MLN) a masara"
+  },
+  "summary": {
+    "en": "This looks like maize lethal necrosis, a serious virus disease. The leaves turn yellow from the edges and plants die. Pull up and destroy sick plants early, and do not carry plants or seed out of the field. Use clean certified seed, rotate with legumes, and report it to your extension officer.",
+    "ha": "Wannan ya yi kama da maize lethal necrosis, cuta mai tsanani ta ƙwayar cuta. Ganye yana zama rawaya daga gefe, shukar kuma tana mutuwa. Ka tumɓuke shuke-shuken da suka kamu da wuri ka lalata su, kada ka fitar da shuka ko iri daga wannan gona. Ka yi amfani da iri tsaftatacce mai lafiya, ka canza amfanin gona da wake, ka kuma sanar da jami'in noma na yankinka."
+  },
+  "applies_to": {
+    "crops": [
+      "maize"
+    ]
+  },
+  "geography": {
+    "country_codes": [
+      "NG"
+    ]
+  },
+  "content": {
+    "en": {
+      "overview": "This looks like maize lethal necrosis, a serious virus disease. The leaves turn yellow from the edges and plants die. Pull up and destroy sick plants early, and do not carry plants or seed out of the field. Use clean certified seed, rotate with legumes, and report it to your extension officer.",
+      "recognition": [
+        "maize lethal necrosis, MLN, severe yellowing, necrosis, stunting, poor ears"
+      ],
+      "recommended_actions": [
+        "MLN is a serious disease complex and symptoms overlap with other stresses. Report suspected cases promptly, avoid moving seed or plant material from suspect fields, and use certified clean seed and locally recommended tolerant varieties."
+      ],
+      "when_to_escalate": [
+        "Symptoms spread quickly, affect many plants, or the diagnosis is uncertain."
+      ]
+    },
+    "ha": {
+      "overview": "Wannan ya yi kama da maize lethal necrosis, cuta mai tsanani ta ƙwayar cuta. Ganye yana zama rawaya daga gefe, shukar kuma tana mutuwa. Ka tumɓuke shuke-shuken da suka kamu da wuri ka lalata su, kada ka fitar da shuka ko iri daga wannan gona. Ka yi amfani da iri tsaftatacce mai lafiya, ka canza amfanin gona da wake, ka kuma sanar da jami'in noma na yankinka.",
+      "recognition": [
+        "maize lethal necrosis, MLN, tsananin rawayewa, bushewar ganye, ƙarancin girma"
+      ],
+      "recommended_actions": [
+        "MLN hadadden cuta ne mai tsanani kuma alamominsa na iya kama da wasu matsaloli. A sanar da jami’in noma da wuri, kada a fitar da iri ko shuka daga gonar da ake zargi, sannan a yi amfani da iri mai tsafta da iri mai juriya da aka ba da shawara."
+      ],
+      "when_to_escalate": [
+        "Idan alamomi suna yaɗuwa da sauri, sun shafi tsirrai da yawa, ko ba a tabbatar da cutar ba."
+      ]
+    }
+  },
+  "safety": {
+    "risk_level": "moderate",
+    "warnings": [
+      "Image classification is a screening aid, not a confirmed diagnosis.",
+      "Do not apply pesticide or chemical treatment based only on this record; seek locally appropriate extension guidance."
+    ],
+    "requires_professional_review": true,
+    "restricted_actions": [
+      "No pesticide product names, application rates or chemical-treatment instructions."
+    ]
+  },
+  "status": "draft",
+  "language": [
+    "en",
+    "ha"
+  ],
+  "provenance": {
+    "source_ids": [
+      "legacy_v21_advice"
+    ],
+    "created_at": "2026-12-22",
+    "review_notes": "Bilingual overview migrated from legacy app advice. Added retrieval keywords and conservative field guidance; content requires agronomist and Hausa-language review."
+  },
+  "tags": [
+    "nigeria",
+    "convnext-tiny-17-class",
+    "maize",
+    "disease",
+    "maize__mln"
+  ]
+}

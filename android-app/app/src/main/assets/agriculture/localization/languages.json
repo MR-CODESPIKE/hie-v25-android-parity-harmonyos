@@ -1,0 +1,4 @@
+{
+  "en": {"name": "English", "status": "supported"},
+  "ha": {"name": "Hausa", "status": "supported_with_human_review_required"}
+}
