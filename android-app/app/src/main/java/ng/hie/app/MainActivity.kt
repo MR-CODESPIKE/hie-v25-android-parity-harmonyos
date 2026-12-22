@@ -509,9 +509,7 @@ class MainActivity : Activity() {
     /** Text-only questions retrieve the closest of the 17 crop topics before generation. */
     private fun answerText(question: String): Msg {
         val hits = CropRag.retrieve(question, null, 3)
-        if (hits.isEmpty()) return Msg(false, "I can currently answer questions related to the 17 supported banana, cassava, maize, rice and tomato leaf classes. Please mention the crop or describe the leaf symptoms.
-
-A halin yanzu zan iya amsa tambayoyi kan rukunan ganyen ayaba, rogo, masara, shinkafa da tumatir guda 17. Ka faɗi amfanin gonar ko alamomin ganyen.")
+        if (hits.isEmpty()) return Msg(false, "I can currently answer questions related to the 17 supported banana, cassava, maize, rice and tomato leaf classes. Please mention the crop or describe the leaf symptoms.\n\nA halin yanzu zan iya amsa tambayoyi kan rukunan ganyen ayaba, rogo, masara, shinkafa da tumatir guda 17. Ka faɗi amfanin gonar ko alamomin ganyen.")
         val context = CropRag.context(hits)
         val model = (if (prompts.optBoolean("use_model", true)) llm else null)
         if (model == null) return Msg(false, CropRag.fallback(hits))
