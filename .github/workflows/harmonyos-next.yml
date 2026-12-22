@@ -105,18 +105,46 @@ jobs:
 
   build-hap:
     needs: prepare-models
-    # DevEco/HarmonyOS CLI tools and OHOS NDK are not preinstalled on hosted runners.
-    # Keep this runner label until Huawei's CLI/SDK can be provisioned reproducibly.
-    runs-on: [self-hosted, linux, harmonyos-deveco]
+    runs-on: ubuntu-latest
     timeout-minutes: 45
     defaults:
       run:
         working-directory: harmonyos-next
     env:
-      DEVECO_SDK_HOME: ${{ vars.DEVECO_SDK_HOME }}
-      HVIGORW: ${{ vars.HVIGORW }}
+      DEVECO_SDK_HOME: /home/runner/ohos-sdk/command-line-tools/sdk
     steps:
       - uses: actions/checkout@v4
+
+      - name: Install HarmonyOS CLI dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libgl1-mesa-dev
+
+      - name: Set up HarmonyOS NEXT CLI tools
+        uses: ErBWs/setup-ohos@v2
+        with:
+          version: 6.1.1.280
+          cache: true
+
+      - name: Set up OHOS Rust cross-compilation
+        working-directory: .
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+          cargo install --locked cargo-ohos
+          echo "DEVECO_SDK_HOME=$HOS_SDK_HOME" >> "$GITHUB_ENV"
+          echo "HVIGORW=$(command -v hvigorw)" >> "$GITHUB_ENV"
+          echo "OHOS_SDK_NATIVE=$OHOS_NDK_HOME" >> "$GITHUB_ENV"
+
+      - name: Build the OHOS native HIE library
+        working-directory: .
+        run: |
+          set -euo pipefail
+          cargo ohos build -t aarch64 --release --lib
+          test -s target/aarch64-unknown-linux-ohos/release/libhie.so
+          mkdir -p harmonyos-next/entry/src/main/cpp/third_party/arm64-v8a
+          cp target/aarch64-unknown-linux-ohos/release/libhie.so \
+            harmonyos-next/entry/src/main/cpp/third_party/arm64-v8a/libhie.so
 
       - uses: actions/download-artifact@v4
         with:
