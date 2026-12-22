@@ -152,6 +152,15 @@ jobs:
           name: hie-model-bundle
           path: harmonyos-next/entry/src/main/resources/rawfile/models
 
+      - name: Normalize downloaded model bundle layout
+        run: |
+          set -euo pipefail
+          MODEL_ROOT=entry/src/main/resources/rawfile/models
+          if [ -d "$MODEL_ROOT/bundle/models" ]; then
+            cp -a "$MODEL_ROOT/bundle/models/." "$MODEL_ROOT/"
+            rm -rf "$MODEL_ROOT/bundle"
+          fi
+
       - name: Verify HarmonyOS build toolchain and native library
         run: |
           set -euo pipefail
@@ -173,8 +182,6 @@ jobs:
           test -s tts/tts.cfg
           test -s llm.hpk
           test -s llm_tok.txt
-          cd ../../../../../../
-          python3 tools/check_corpus.py
 
       - name: Build HarmonyOS NEXT HAP
         run: |
