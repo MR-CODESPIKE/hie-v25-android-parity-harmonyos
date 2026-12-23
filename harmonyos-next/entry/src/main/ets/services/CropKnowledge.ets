@@ -1,5 +1,6 @@
 // Generated from the Android v22 bilingual 17-class RAG source. Keep this data in sync.
 export interface CropDoc { id: string; crop: string; label: string; title_en: string; title_ha: string; keywords_en: string; keywords_ha: string; text_en: string; text_ha: string }
+interface RankedCrop { doc: CropDoc; score: number; index: number }
 export const CROP_DOCS: CropDoc[] = [
   {
     "id": "banana__black_sigatoka",
@@ -194,7 +195,7 @@ const STOP: Set<string> = new Set(["the","and","for","with","from","this","that"
 function terms(s: string): Set<string> { const found = s.toLowerCase().match(/[\p{L}\p{N}]{2,}/gu) ?? []; return new Set(found.filter((w: string) => !STOP.has(w))); }
 export function retrieve(query: string, limit: number = 3): CropDoc[] {
   const q = terms(query); if (q.size === 0) return [];
-  const ranked = CROP_DOCS.map((doc: CropDoc, index: number) => { const corpus = terms([doc.label.replace(/__/g," "),doc.title_en,doc.title_ha,doc.keywords_en,doc.keywords_ha,doc.text_en,doc.text_ha].join(" ")); let score = 0; q.forEach((word: string) => { if (corpus.has(word)) score++; }); const readable = doc.label.replace(/__/g," ").replace(/_/g," ").toLowerCase(); if (query.toLowerCase().includes(readable)) score += 12; return {doc,score,index}; });
+  const ranked: RankedCrop[] = CROP_DOCS.map((doc: CropDoc, index: number): RankedCrop => { const corpus = terms([doc.label.replace(/__/g," "),doc.title_en,doc.title_ha,doc.keywords_en,doc.keywords_ha,doc.text_en,doc.text_ha].join(" ")); let score = 0; q.forEach((word: string) => { if (corpus.has(word)) score++; }); const readable = doc.label.replace(/__/g," ").replace(/_/g," ").toLowerCase(); if (query.toLowerCase().includes(readable)) score += 12; return {doc,score,index}; });
   ranked.sort((a,b) => b.score-a.score || a.index-b.index); return ranked.filter(x => x.score>0).slice(0,limit).map(x => x.doc);
 }
 export function fallback(hits: CropDoc[]): string { return hits.map(d => `${d.title_ha}: ${d.text_ha}\n\n${d.title_en}: ${d.text_en}`).join("\n\n"); }
