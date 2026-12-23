@@ -126,6 +126,13 @@ jobs:
           version: 6.1.1.280
           cache: true
 
+      - name: Configure HarmonyOS npm registry
+        run: |
+          printf '%s\n' \
+            'registry=https://repo.huaweicloud.com/repository/npm/' \
+            '@ohos:registry=https://repo.harmonyos.com/npm/' \
+            > "$HOME/.npmrc"
+
       - name: Set up OHOS Rust cross-compilation
         working-directory: .
         run: |
