@@ -1,6 +1,8 @@
-[
-  { "name": "app_name", "value": "HIE Crop Assistant" },
-  { "name": "module_desc", "value": "HIE bilingual crop assistant" },
-  { "name": "EntryAbility_desc", "value": "HIE crop assistant" },
-  { "name": "microphone_reason", "value": "HIE uses the microphone to transcribe crop questions offline." }
-]
+{
+  "string": [
+    { "name": "app_name", "value": "HIE Crop Assistant" },
+    { "name": "module_desc", "value": "HIE bilingual crop assistant" },
+    { "name": "EntryAbility_desc", "value": "HIE crop assistant" },
+    { "name": "microphone_reason", "value": "HIE uses the microphone to transcribe crop questions offline." }
+  ]
+}

@@ -1,1 +1,5 @@
-[ { "name": "app_name", "value": "HIE Crop Assistant" } ]
+{
+  "string": [
+    { "name": "app_name", "value": "HIE Crop Assistant" }
+  ]
+}
