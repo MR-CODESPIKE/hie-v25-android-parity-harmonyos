@@ -41,6 +41,7 @@ object CropRag {
             if (query.lowercase().contains(d.label.replace("__", " ").replace('_', ' '))) score += 12
             // "healthy" entries must not answer a question about a problem.
             if (forcedLabel == null && !wantsHealthy && d.label.endsWith("__healthy")) score /= 2
+            if (d.label.endsWith("__care")) score = if (q.any { it in setOf("plant","planting","grow","growing","shuka","shukawa","dasa","noma") }) score + 5 else score / 3
             d.copy(score = score)
         }.filter { it.score >= 2 }.sortedByDescending { it.score }.take(limit)
     }
