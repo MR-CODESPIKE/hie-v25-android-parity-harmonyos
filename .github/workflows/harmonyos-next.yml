@@ -150,9 +150,9 @@ jobs:
           set -euo pipefail
           cargo ohos build -t aarch64 --release --lib
           test -s target/aarch64-unknown-linux-ohos/release/libhie.so
-          mkdir -p harmonyos-next/entry/src/main/cpp/third_party/arm64-v8a
+          mkdir -p harmonyos-next/entry/libs/arm64-v8a
           cp target/aarch64-unknown-linux-ohos/release/libhie.so \
-            harmonyos-next/entry/src/main/cpp/third_party/arm64-v8a/libhie.so
+            harmonyos-next/entry/libs/arm64-v8a/libhie.so
 
       - uses: actions/download-artifact@v4
         with:
@@ -176,7 +176,7 @@ jobs:
           test -d "$DEVECO_SDK_HOME"
           java -version
           "$HVIGORW" --version
-          test -s entry/src/main/cpp/third_party/arm64-v8a/libhie.so || { echo 'Missing OHOS-target libhie.so'; exit 1; }
+          test -s entry/libs/arm64-v8a/libhie.so || { echo 'Missing OHOS-target libhie.so'; exit 1; }
 
       - name: Verify bundled model parity and checksums
         run: |
