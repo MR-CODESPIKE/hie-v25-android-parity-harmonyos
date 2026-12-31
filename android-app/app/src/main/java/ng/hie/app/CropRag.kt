@@ -30,14 +30,19 @@ object CropRag {
     fun retrieve(query: String, forcedLabel: String? = null, limit: Int = 3): List<Hit> {
         val q = terms(query)
         if (docs.isEmpty()) return emptyList()
-        return docs.map { d ->
+        // A named crop limits the answer to that crop.
+        val named = q.mapNotNull { CROPS[it] }.toSet()
+        val wantsHealthy = "healthy" in q || "lafiya" in q
+        return docs.filter { forcedLabel != null || named.isEmpty() || it.label.substringBefore("__") in named }.map { d ->
             val corpus = terms(d.label.replace("__", " ") + " " + d.titleEn + " " + d.titleHa + " " + d.textEn + " " + d.textHa)
             var score = q.count { it in corpus }
             if (forcedLabel != null && d.label == forcedLabel) score += 100
             // Boost exact class/crop mentions and preserve deterministic order.
             if (query.lowercase().contains(d.label.replace("__", " ").replace('_', ' '))) score += 12
+            // "healthy" entries must not answer a question about a problem.
+            if (forcedLabel == null && !wantsHealthy && d.label.endsWith("__healthy")) score /= 2
             d.copy(score = score)
-        }.filter { it.score > 0 }.sortedByDescending { it.score }.take(limit)
+        }.filter { it.score >= 2 }.sortedByDescending { it.score }.take(limit)
     }
 
     fun context(hits: List<Hit>): String = hits.joinToString("\n\n") {
@@ -47,6 +52,10 @@ object CropRag {
     fun fallback(hits: List<Hit>): String = hits.joinToString("\n\n") {
         "${it.titleHa}: ${it.textHa}\n${it.titleEn}: ${it.textEn}"
     }
+
+    private val CROPS = mapOf("banana" to "banana", "ayaba" to "banana", "cassava" to "cassava", "rogo" to "cassava",
+        "maize" to "maize", "corn" to "maize", "masara" to "maize", "rice" to "rice", "shinkafa" to "rice",
+        "tomato" to "tomato", "tomatoes" to "tomato", "tumatir" to "tomato")
 
     private val STOP = setOf("the", "and", "for", "with", "from", "this", "that", "what", "how", "are", "is", "my", "in", "on", "to", "of", "a", "an", "i", "you", "it", "me", "na", "da", "ko", "ce", "shi", "wannan", "yadda", "don", "ake", "wani", "wata")
 }

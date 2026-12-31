@@ -29,6 +29,9 @@ export class NativeHie {
   }
   transcribe(pcm: Int16Array): string { if (this.asr === null) throw new Error('ASR model is not loaded'); return nativeHie.asrTranscribe(this.asr, pcm); }
   synthesize(text: string, speaker: number): Int16Array { if (this.tts === null) throw new Error('Hausa TTS model is not loaded'); return nativeHie.ttsSynthesize(this.tts, text, speaker, 3); }
+  async transcribeAsync(pcm: Int16Array): Promise<string> { if (this.asr === null) throw new Error('ASR model is not loaded'); return nativeHie.asrTranscribeAsync(this.asr, pcm); }
+  hasLlm(): boolean { return this.llm !== null; }
+  async generateAsync(system: string, user: string): Promise<string> { if (this.llm === null) throw new Error('LLM model is not loaded'); return nativeHie.llmGenerateAsync(this.llm, system, user); }
   sampleRate(): number { return nativeHie.ttsSampleRate(); }
   generate(system: string, user: string): string { if (this.llm === null) throw new Error('LLM model is not loaded'); return nativeHie.llmGenerate(this.llm, system, user); }
 }

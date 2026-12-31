@@ -81,7 +81,14 @@ class MainActivity : Activity() {
     private val chats = mutableListOf<Chat>()
     private var chat = Chat(newId(), "New chat")
     private val chatsDir by lazy { File(filesDir, "chats").apply { mkdirs() } }
-    @Volatile private var readAloud = false
+    private val hausa get() = voicePrefs.getString("lang", "ha") == "ha"
+    private fun tr(ha: String, en: String) = if (hausa) ha else en
+    @Volatile private var partialBusy = false
+    private var typed = ""
+    @Volatile private var turn = 0
+    private var player: AudioTrack? = null
+    private var shot: Uri? = null
+    private val scale get() = if (voicePrefs.getBoolean("big", false)) 1.35f else 1f
     @Volatile private var recording = false
     private val voicePrefs by lazy { getSharedPreferences("hie_voice_settings", MODE_PRIVATE) }
     @Volatile private var selectedHausaSpeaker: Int = 2
@@ -94,6 +101,7 @@ class MainActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        shot = savedInstanceState?.getString("shot")?.let { Uri.parse(it) }
         selectedHausaSpeaker = voicePrefs.getInt("hausa_speaker_id", 2).let { if (it in HAUSA_SPEAKER_IDS) it else 2 }
         val root = FrameLayout(this).apply { setBackgroundColor(bg) }
         val column = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
@@ -122,13 +130,22 @@ class MainActivity : Activity() {
             this.adapter = this@MainActivity.adapter
         }
         val empty = TextView(this).apply {
-            text = "Send a photo of a leaf and I will tell you what is wrong with the plant."
+            text = tr("Ka turo hoton ganye ko ka yi tambaya game da amfanin gona.", "Send a leaf photo or ask about your crop.")
             setTextColor(muted); textSize = 16f; gravity = Gravity.CENTER
             setPadding(dp(40), 0, dp(40), 0)
         }
+        val start = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER }
+        start.addView(empty)
+        val examples = if (hausa) listOf("Ganyen masara na da tsutsa", "Ganyen tumatir na murɗewa", "Cutar rogo")
+            else listOf("Worms on my maize leaves", "My tomato leaves are curling", "Cassava disease")
+        for (q in examples) start.addView(TextView(this).apply {
+            text = q; textSize = 15f * scale; setTextColor(ink); background = rounded(bubble, 16)
+            setPadding(dp(14), dp(10), dp(14), dp(10))
+            setOnClickListener { input.setText(q); send(null) }
+        }, LinearLayout.LayoutParams(-2, -2).apply { topMargin = dp(10) })
         body.addView(list)
-        body.addView(empty, FrameLayout.LayoutParams(-1, -1))
-        list.emptyView = empty
+        body.addView(start, FrameLayout.LayoutParams(-1, -1))
+        list.emptyView = start
         column.addView(body, LinearLayout.LayoutParams(-1, 0, 1f))
 
         val bar = LinearLayout(this).apply {
@@ -137,16 +154,25 @@ class MainActivity : Activity() {
             background = rounded(field, 28)
         }
         bar.addView(circle("+", soft) { pickPhoto() })
+        bar.addView(circle("📷", soft) { takePhoto() })
+        top.addView(circle("■", field) { stopAll() })
         input = EditText(this).apply {
-            hint = "Send a leaf photo or ask a question"
+            hint = tr("Rubuta tambayarka", "Type your question")
             setHintTextColor(muted); setTextColor(ink); textSize = 15f
             background = null
             maxLines = 4
             setPadding(dp(10), 0, dp(10), 0)
         }
         bar.addView(input, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-        micBtn = circle("Mic", soft) { toggleRecording() }.also { it.textSize = 12f }
-        bar.addView(micBtn)
+        micBtn = circle("🎤", soft) {}
+        micBtn.setOnTouchListener { _, e ->
+            when (e.action) {
+                android.view.MotionEvent.ACTION_DOWN -> startRecording()
+                android.view.MotionEvent.ACTION_UP, android.view.MotionEvent.ACTION_CANCEL -> recording = false
+            }
+            true
+        }
+        if (hausa) bar.addView(micBtn)   // speech recognition is Hausa only
         val sendBtn = circle("↑", Color.parseColor("#f2f2f2")) { send(null) }
         sendBtn.setTextColor(bg)
         bar.addView(sendBtn)
@@ -197,8 +223,15 @@ class MainActivity : Activity() {
         }
         panel.addView(history, LinearLayout.LayoutParams(-1, 0, 1f))
         panel.addView(Switch(this).apply {
-            text = "Read replies aloud (Hausa)"; setTextColor(ink)
-            setOnCheckedChangeListener { _, on -> readAloud = on }
+            text = "English"; setTextColor(ink); isChecked = !hausa
+            setOnCheckedChangeListener { _, on ->
+                voicePrefs.edit().putString("lang", if (on) "en" else "ha").apply()
+                recreate()
+            }
+        }, LinearLayout.LayoutParams(-1, dp(56)))
+        panel.addView(Switch(this).apply {
+            text = tr("Manyan rubutu", "Large text"); setTextColor(ink); isChecked = scale > 1f
+            setOnCheckedChangeListener { _, on -> voicePrefs.edit().putBoolean("big", on).apply(); recreate() }
         }, LinearLayout.LayoutParams(-1, dp(56)))
         voiceSettingsLabel = TextView(this).apply {
             textSize = 15f
@@ -264,6 +297,7 @@ class MainActivity : Activity() {
             .setPositiveButton("Delete") { _, _ ->
                 File(chatsDir, "${c.id}.json").delete()
                 chats.remove(c)
+                deleted.add(c.id)
                 if (c === chat) startNewChat() else openDrawer()
             }.show()
     }
@@ -289,15 +323,15 @@ class MainActivity : Activity() {
                 setImageBitmap(BitmapFactory.decodeFile(m.image))
             }, LinearLayout.LayoutParams(dp(200), dp(150)))
             if (m.text.isNotEmpty()) box.addView(TextView(this).apply {
-                text = m.text; textSize = 16f; setTextColor(ink); setPadding(dp(8), dp(6), dp(8), dp(4))
+                text = m.text; textSize = 16f * scale; setTextColor(ink); setPadding(dp(8), dp(6), dp(8), dp(4))
             })
             wrap.addView(box)
         } else {
             wrap.addView(TextView(this).apply {
-                text = m.text; textSize = 16f; setTextColor(if (m.temp) muted else ink); setLineSpacing(0f, 1.2f)
+                text = m.text; textSize = 16f * scale; setTextColor(if (m.temp) muted else ink); setLineSpacing(0f, 1.2f)
             })
-            if (m.speak.isNotEmpty()) wrap.addView(TextView(this).apply {
-                text = "▶  Listen"; textSize = 14f; setTextColor(Color.parseColor("#7fd49b"))
+            if (hausa && m.speak.isNotEmpty()) wrap.addView(TextView(this).apply {
+                text = "🔊"; textSize = 14f; setTextColor(Color.parseColor("#7fd49b"))
                 setPadding(0, dp(10), dp(16), dp(6)); isClickable = true
                 setOnClickListener { speak(m.speak) }
             })
@@ -343,20 +377,24 @@ class MainActivity : Activity() {
         chat = Chat(newId(), "New chat"); drawer.visibility = View.GONE; refresh()
     }
 
-    private fun addMsg(m: Msg) = ui {
-        if (chat.msgs.isEmpty() && m.fromUser) {
-            chat.title = m.text.take(28).ifEmpty { "Leaf photo, " + DateFormat.getDateInstance(DateFormat.MEDIUM).format(Date()) }
+    private val deleted = mutableSetOf<String>()
+
+    private fun addMsg(m: Msg, target: Chat? = null) = ui {
+        val c = target ?: chat
+        if (c.id in deleted) return@ui
+        if (c.msgs.isEmpty() && m.fromUser) {
+            c.title = m.text.take(28).ifEmpty { "Leaf photo, " + DateFormat.getDateInstance(DateFormat.MEDIUM).format(Date()) }
         }
-        chat.msgs.add(m)
+        c.msgs.add(m)
         if (!m.temp) {
-            chat.stamp = System.currentTimeMillis()
-            if (!chats.contains(chat)) chats.add(chat)
-            save(chat)
+            c.stamp = System.currentTimeMillis()
+            if (!chats.contains(c)) chats.add(c)
+            save(c)
         }
         refresh()
     }
 
-    private fun removeMsg(m: Msg) = ui { chat.msgs.remove(m); refresh() }
+    private fun removeMsg(m: Msg, target: Chat? = null) = ui { (target ?: chat).msgs.remove(m); refresh() }
 
     // ------------------------------------------------------------------ models
 
@@ -375,7 +413,8 @@ class MainActivity : Activity() {
         try {
             val root = File(filesDir, "models")
             val marker = File(filesDir, "models.ok")
-            if (!marker.exists()) {
+            val build = packageManager.getPackageInfo(packageName, 0).lastUpdateTime.toString()
+            if (!marker.exists() || marker.readText() != build) {
                 if ((assets.list("models") ?: emptyArray()).isEmpty()) {
                     addMsg(Msg(false, "The model files are missing from this build."))
                     return
@@ -384,7 +423,7 @@ class MainActivity : Activity() {
                 addMsg(wait)
                 root.deleteRecursively()
                 copyAssets("models", root)
-                marker.writeText("ok")
+                marker.writeText(build)
                 removeMsg(wait)
             }
             val lib = Hie.lib
@@ -412,6 +451,35 @@ class MainActivity : Activity() {
 
     // ------------------------------------------------------------------ sending
 
+    private fun takePhoto() {
+        if (Build.VERSION.SDK_INT in 23..28 && checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(arrayOf(Manifest.permission.WRITE_EXTERNAL_STORAGE), REQ_STORE)
+            return
+        }
+        try {
+            val values = android.content.ContentValues().apply {
+                put(android.provider.MediaStore.Images.Media.DISPLAY_NAME, "leaf_${newId()}.jpg")
+                put(android.provider.MediaStore.Images.Media.MIME_TYPE, "image/jpeg")
+            }
+            shot = contentResolver.insert(android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values)
+            startActivityForResult(Intent(android.provider.MediaStore.ACTION_IMAGE_CAPTURE)
+                .putExtra(android.provider.MediaStore.EXTRA_OUTPUT, shot), REQ_CAMERA)
+        } catch (e: Exception) { addMsg(Msg(false, "Camera: ${e.message}")) }
+    }
+
+    override fun onSaveInstanceState(state: Bundle) {
+        super.onSaveInstanceState(state)
+        state.putString("shot", shot?.toString())
+    }
+
+    /** Drops the pending reply and silences speech. A model already running still finishes in the background. */
+    private fun stopAll() {
+        turn++
+        chat.msgs.removeAll { it.temp }
+        try { player?.stop() } catch (_: Exception) {}
+        refresh()
+    }
+
     private fun pickPhoto() {
         val pick = Intent(Intent.ACTION_GET_CONTENT).setType("image/*")
         startActivityForResult(Intent.createChooser(pick, "Leaf photo"), REQ_PHOTO)
@@ -422,6 +490,7 @@ class MainActivity : Activity() {
         super.onActivityResult(requestCode, resultCode, data)
         val uri = data?.data
         if (requestCode == REQ_PHOTO && resultCode == RESULT_OK && uri != null) send(uri)
+        if (requestCode == REQ_CAMERA && resultCode == RESULT_OK) shot?.let { send(it) }
     }
 
     private fun decode(uri: Uri): Bitmap {
@@ -430,8 +499,22 @@ class MainActivity : Activity() {
         var sample = 1
         while (max(bounds.outWidth, bounds.outHeight) / sample > 1000) sample *= 2
         val opts = BitmapFactory.Options().apply { inSampleSize = sample }
-        return contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, opts) }
+        val bmp = contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, opts) }
             ?: throw IllegalStateException("cannot read that photo")
+        return upright(uri, bmp)
+    }
+
+    /** Camera photos are often stored sideways with an EXIF rotation tag. */
+    private fun upright(uri: Uri, bmp: Bitmap): Bitmap {
+        if (Build.VERSION.SDK_INT < 24) return bmp
+        val tag = try {
+            contentResolver.openInputStream(uri)?.use {
+                android.media.ExifInterface(it).getAttributeInt(android.media.ExifInterface.TAG_ORIENTATION, 1)
+            } ?: 1
+        } catch (e: Exception) { 1 }
+        val degrees = when (tag) { 3 -> 180f; 6 -> 90f; 8 -> 270f; else -> return bmp }
+        val turn = android.graphics.Matrix().apply { postRotate(degrees) }
+        return Bitmap.createBitmap(bmp, 0, 0, bmp.width, bmp.height, turn, true)
     }
 
     private fun saveThumb(bmp: Bitmap): String {
@@ -446,19 +529,20 @@ class MainActivity : Activity() {
         val text = input.text.toString().trim()
         if (text.isEmpty() && uri == null) return
         input.setText("")
+        val target = chat
+        val mine = turn
         work.execute {
             val wait = Msg(false, "…").apply { temp = true }
             try {
                 val bmp = uri?.let { decode(it) }
-                addMsg(Msg(true, text, "", bmp?.let { saveThumb(it) } ?: ""))
-                addMsg(wait)
-                val reply = if (bmp != null) answerPhoto(bmp) else answerText(text)
-                removeMsg(wait)
-                addMsg(reply)
-                if (readAloud && reply.speak.isNotEmpty()) speakNow(reply.speak)
+                addMsg(Msg(true, text, "", bmp?.let { saveThumb(it) } ?: ""), target)
+                addMsg(wait, target)
+                val reply = if (bmp != null) answerPhoto(bmp) else answerText(text, target)
+                removeMsg(wait, target)
+                if (mine == turn) addMsg(reply, target)
             } catch (e: Throwable) {
-                removeMsg(wait)
-                addMsg(Msg(false, "Sorry, something went wrong: ${e.message}"))
+                removeMsg(wait, target)
+                addMsg(Msg(false, "Sorry, something went wrong: ${e.message}"), target)
             }
         }
     }
@@ -481,65 +565,45 @@ class MainActivity : Activity() {
         if (lib.hie_crop_classify(h, rgb, 224, 224, out, n) < 0) throw IllegalStateException(Hie.error())
         val best = out.indices.maxByOrNull { out[it] } ?: 0
         if (out[best] < MIN_CONFIDENCE) {
-            return Msg(false, "I am not sure about this photo. Please take another one in good light, with one leaf filling the picture.")
+            return say("Ban tabbata ba. Ka sake ɗaukar hoton ganye guda a cikin haske mai kyau.",
+                "I am not sure. Take another photo of one leaf in good light.")
         }
         val label = lib.hie_crop_label(h, best) ?: ""
-        val entry = advice.optJSONObject(label)
-        val ha = entry?.optString("ha", "") ?: ""
-        val en = entry?.optString("en", "") ?: ""
-        val verified: Msg? = when {
-            ha.isNotEmpty() && en.isNotEmpty() -> Msg(false, "$ha\n\n$en", ha)
-            ha.isNotEmpty() -> Msg(false, ha, ha)
-            en.isNotEmpty() -> Msg(false, en)
-            else -> null
-        }
-        if (label.endsWith("__healthy")) {
-            return verified ?: Msg(false, "This leaf looks healthy. Keep checking your plants regularly.")
-        }
-        val fallback = verified ?: fallbackMsg(label)
-        val hits = CropRag.retrieve(label.replace("__", " "), label, 1)
-        val context = CropRag.context(hits)
-        val model = (if (prompts.optBoolean("use_model", true)) llm else null) ?: return fallback
+        val entry = advice.optJSONObject(label) ?: advice.optJSONObject("_fallback")
+        val note = advice.optJSONObject("_disclaimer")
+        val name = CropRag.retrieve(label.replace("__", " "), label, 1).firstOrNull()
+        return say("${name?.titleHa ?: label}\n\n${entry?.optString("ha")}\n\n${note?.optString("ha")}",
+            "${name?.titleEn ?: label}\n\n${entry?.optString("en")}\n\n${note?.optString("en")}")
+    }
+
+    /** Shows one language. The speaker button only ever reads Hausa. */
+    private fun say(ha: String, en: String) = if (hausa) Msg(false, ha, ha) else Msg(false, en)
+
+    /** Retrieval-grounded chat that remembers the last few turns. */
+    private fun answerText(question: String, target: Chat): Msg {
+        var past = emptyList<Msg>()
+        val latch = java.util.concurrent.CountDownLatch(1)
+        ui { past = target.msgs.filter { !it.temp }.dropLast(1).takeLast(4); latch.countDown() }
+        latch.await()
+        var hits = CropRag.retrieve(question, null, 2)
+        // a follow-up such as "how do I stop it?" uses the earlier topic
+        if (hits.isEmpty()) hits = past.asReversed().asSequence()
+            .map { CropRag.retrieve(it.text.take(120), null, 2) }.firstOrNull { it.isNotEmpty() } ?: emptyList()
+        if (hits.isEmpty()) return say("Sannu! Ka faɗa mini amfanin gona (ayaba, rogo, masara, shinkafa ko tumatir) da alamomin da ka gani.",
+            "Hello! Tell me the crop (banana, cassava, maize, rice or tomato) and what you see.")
+        val checked = say(hits[0].titleHa + "\n\n" + hits[0].textHa, hits[0].titleEn + "\n\n" + hits[0].textEn)
+        val model = (if (prompts.optBoolean("use_model", true)) llm else null) ?: return checked
         return try {
-            val generated = generate(model, "Explain the likely finding for $label in simple English and Hausa. Give cautious next steps.", context)
-            if (Safety.check(generated, label) == null) withDisclaimer(generated) else fallback
-        } catch (e: Throwable) { fallback }
-    }
-
-    /** Text-only questions retrieve the closest of the 17 crop topics before generation. */
-    private fun answerText(question: String): Msg {
-        val hits = CropRag.retrieve(question, null, 3)
-        if (hits.isEmpty()) return Msg(false, "I can currently answer questions related to the 17 supported banana, cassava, maize, rice and tomato leaf classes. Please mention the crop or describe the leaf symptoms.\n\nA halin yanzu zan iya amsa tambayoyi kan rukunan ganyen ayaba, rogo, masara, shinkafa da tumatir guda 17. Ka faɗi amfanin gonar ko alamomin ganyen.")
-        val context = CropRag.context(hits)
-        val model = (if (prompts.optBoolean("use_model", true)) llm else null)
-        if (model == null) return Msg(false, CropRag.fallback(hits))
-        return try {
-            val generated = generate(model, question, context)
-            if (Safety.check(generated, "") == null) withDisclaimer(generated)
-            else Msg(false, CropRag.fallback(hits))
-        } catch (_: Throwable) { Msg(false, CropRag.fallback(hits)) }
-    }
-
-    private fun fallbackMsg(label: String): Msg {
-        val f = advice.optJSONObject("_fallback")
-        val ha = f?.optString("ha", "") ?: ""
-        val en = f?.optString("en", "")?.ifEmpty { null } ?: "Please ask your local agricultural extension officer for advice."
-        val base = "This looks like ${pretty(label)}. $en"
-        return if (ha.isNotEmpty()) Msg(false, "$ha\n\n$base", ha) else Msg(false, base)
-    }
-
-    private fun withDisclaimer(text: String): Msg {
-        val d = advice.optJSONObject("_disclaimer")
-        val dHa = d?.optString("ha", "") ?: ""
-        val dEn = d?.optString("en", "")?.ifEmpty { null } ?: "Check with an agricultural extension officer before treating your crop."
-        val shown = text + "\n\n" + (if (dHa.isNotEmpty()) "$dHa\n" else "") + dEn
-        // speak the start of the reply only: synthesis time grows with the length of the text
-        var spoken = text
-        if (spoken.length > 300) {
-            val cut = spoken.lastIndexOf('.', 300)
-            spoken = if (cut > 60) spoken.substring(0, cut + 1) else spoken.substring(0, 300)
-        }
-        return Msg(false, shown, if (dHa.isNotEmpty()) "$spoken $dHa" else spoken)
+            val history = past.joinToString("\n") { (if (it.fromUser) "Farmer: " else "HIE: ") + it.text.take(200) }
+            val ask = "$history\nFarmer: $question\nReply only in ${if (hausa) "Hausa" else "English"}."
+            val text = generate(model, ask, CropRag.context(hits))
+            if (Safety.check(text, hits[0].label) != null) checked
+            else {
+                val note = advice.optJSONObject("_disclaimer")?.optString(if (hausa) "ha" else "en") ?: ""
+                val full = "$text\n\n$note"
+                say(full, full)
+            }
+        } catch (e: Throwable) { checked }
     }
 
     /** Ground the text model in retrieved bilingual crop knowledge. */
@@ -556,38 +620,43 @@ class MainActivity : Activity() {
 
     // ------------------------------------------------------------------ voice
 
-    private fun toggleRecording() {
-        if (recording) { recording = false; return }
+    private fun startRecording() {
+        if (recording) return
         if (Build.VERSION.SDK_INT >= 23 && checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
             requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), REQ_MIC)
             return
         }
         recording = true
-        micBtn.text = "Stop"
+        typed = input.text.toString().trim()
+        micBtn.text = "●"
         Thread {
-            val rate = 16000
-            val minBuf = AudioRecord.getMinBufferSize(rate, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
-            val rec = AudioRecord(MediaRecorder.AudioSource.MIC, rate, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, max(minBuf, 32000))
-            val all = ShortArray(rate * 30)
-            val buf = ShortArray(4096)
-            var n = 0
-            rec.startRecording()
-            while (recording && n < all.size) {
-                val r = rec.read(buf, 0, min(buf.size, all.size - n))
-                if (r <= 0) break
-                System.arraycopy(buf, 0, all, n, r)
-                n += r
+            var rec: AudioRecord? = null
+            try {
+                val rate = 16000
+                val minBuf = AudioRecord.getMinBufferSize(rate, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
+                rec = AudioRecord(MediaRecorder.AudioSource.MIC, rate, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, max(minBuf, 32000))
+                val all = ShortArray(rate * 30)
+                var n = 0
+                var shown = 0
+                rec.startRecording()
+                while (recording && n < all.size) {
+                    val r = rec.read(all, n, min(1600, all.size - n))
+                    if (r <= 0) break
+                    n += r
+                    // live text: re-read what has been said about every 1.5 s
+                    if (n - shown >= rate * 3 / 2 && !partialBusy) {
+                        shown = n; partialBusy = true
+                        transcribe(all.copyOf(n))
+                    }
+                }
+                if (n > rate / 2) transcribe(all.copyOf(n))
+            } catch (e: Exception) {
+                addMsg(Msg(false, "Mic: ${e.message}"))
+            } finally {
+                rec?.release(); recording = false
+                ui { micBtn.text = "🎤" }
             }
-            rec.stop(); rec.release(); recording = false
-            ui { micBtn.text = "Mic" }
-            transcribe(all.copyOf(n))
         }.start()
-    }
-
-    @Deprecated("Deprecated in Java")
-    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
-        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
-        if (requestCode == REQ_MIC && grantResults.firstOrNull() == PackageManager.PERMISSION_GRANTED) toggleRecording()
     }
 
     private fun transcribe(pcm: ShortArray) = work.execute {
@@ -597,10 +666,10 @@ class MainActivity : Activity() {
             val n = Hie.lib.hie_asr_transcribe(h, pcm, pcm.size, buf, buf.size)
             if (n < 0) throw IllegalStateException(Hie.error())
             val said = String(buf, 0, n, Charsets.UTF_8)
-            ui { input.setText(said); input.setSelection(said.length) }
+            ui { input.setText("$typed $said".trim()); input.setSelection(input.text.length) }
         } catch (e: Throwable) {
-            addMsg(Msg(false, "Sorry, I could not understand the recording: ${e.message}"))
-        }
+            addMsg(Msg(false, "${e.message}"))
+        } finally { partialBusy = false }
     }
 
     private fun speak(text: String) = work.execute {
@@ -617,6 +686,8 @@ class MainActivity : Activity() {
         @Suppress("DEPRECATION")
         val track = AudioTrack(AudioManager.STREAM_MUSIC, rate, AudioFormat.CHANNEL_OUT_MONO,
             AudioFormat.ENCODING_PCM_16BIT, samples.size * 2, AudioTrack.MODE_STATIC)
+        try { player?.stop() } catch (_: Exception) {}
+        player = track
         track.write(samples, 0, samples.size)
         track.play()
         mainHandler.postDelayed({ track.release() }, samples.size * 1000L / rate + 1000)
@@ -625,6 +696,8 @@ class MainActivity : Activity() {
     companion object {
         private const val REQ_PHOTO = 1
         private const val REQ_MIC = 2
+        private const val REQ_CAMERA = 3
+        private const val REQ_STORE = 4
         private const val MIN_CONFIDENCE = 0.5f
         private val HAUSA_SPEAKER_IDS = intArrayOf(2, 15, 18)
     }

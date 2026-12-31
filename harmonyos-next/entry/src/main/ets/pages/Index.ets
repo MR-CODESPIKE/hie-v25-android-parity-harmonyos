@@ -1,138 +1,192 @@
-import { retrieve, fallback, CropDoc } from '../services/CropKnowledge';
+import { retrieve, CropDoc } from '../services/CropKnowledge';
 import { HIE_NATIVE } from '../services/NativeHie';
-import { chooseAndClassifyLeaf } from '../services/PhotoClassifier';
-import { recordForAsr, playPcm16 } from '../services/AudioIO';
+import { chooseAndClassifyLeaf, takeAndClassifyLeaf } from '../services/PhotoClassifier';
+import { recordWhile, playPcm16, stopPlayback } from '../services/AudioIO';
+import { installModels } from '../services/ModelFiles';
+import { abilityAccessCtrl, common } from '@kit.AbilityKit';
+import { preferences } from '@kit.ArkData';
 
-interface ChatMessage {
-  id: number;
-  fromUser: boolean;
-  text: string;
-}
+interface ChatMessage { id: number; fromUser: boolean; text: string; hausa: boolean }
 
 @Entry
 @Component
 struct Index {
   @State private question: string = '';
-  @State private messages: ChatMessage[] = [
-    { id: 1, fromUser: false, text: 'Sannu! I am HIE, your crop assistant. Send a question about banana, cassava, maize, rice or tomato leaves.\n\nSannu! Ni ne HIE, mataimakinka kan noma. Ka tambayi tambaya game da ganyen ayaba, rogo, masara, shinkafa ko tumatir.' }
-  ];
-  @State private selectedVoice: number = 2;
-  @State private readAloud: boolean = false;
-  @State private status: string = 'Offline bilingual crop knowledge ready · 17 classes';
-  @State private modelStatus: string = 'Native inference models not loaded';
+  @State private messages: ChatMessage[] = [];
+  @State private hausa: boolean = true;
+  @State private voice: number = 2;
+  @State private status: string = '';
   @State private busy: boolean = false;
-  private nextId: number = 2;
+  @State private recording: boolean = false;
+  @State private big: boolean = false;
+  private turn: number = 0;
+  private nextId: number = 1;
+  private transcribing: boolean = false;
+  private session: number = 0;
+
+  private tr(ha: string, en: string): string { return this.hausa ? ha : en; }
+  private context(): common.UIAbilityContext { return getContext(this) as common.UIAbilityContext; }
+  private store(): preferences.Preferences { return preferences.getPreferencesSync(this.context(), { name: 'hie' }); }
+  private save(key: string, value: preferences.ValueType): void { const p = this.store(); p.putSync(key, value); p.flush(); }
+
   aboutToAppear(): void {
-    const root = getContext(this).filesDir + '/models';
-    HIE_NATIVE.openModels(root).then((missing: string[]) => {
-      this.modelStatus = missing.length === 0 ? 'All native models loaded' : `Model setup needed: ${missing.join(', ')}`;
-      this.status = this.modelStatus;
-    }).catch((e: Error) => { this.modelStatus = `Native model setup failed: ${e.message}`; this.status = this.modelStatus; });
+    this.hausa = this.store().getSync('hausa', true) as boolean;
+    this.voice = this.store().getSync('voice', 2) as number;
+    this.big = this.store().getSync('big', false) as boolean;
+    this.messages = JSON.parse(this.store().getSync('chat', '[]') as string) as ChatMessage[];
+    this.nextId = this.messages.reduce((n: number, m: ChatMessage) => Math.max(n, m.id + 1), 1);
+    this.loadModels();
   }
 
-  private answer(query: string): string {
-    const hits: CropDoc[] = retrieve(query, 3);
-    if (hits.length === 0) {
-      return 'I can currently answer questions about the 17 supported classes for banana, cassava, maize, rice and tomato. Mention the crop or describe the leaf symptoms.\n\nA halin yanzu zan iya amsa tambayoyi kan rukunan ganyen ayaba, rogo, masara, shinkafa da tumatir guda 17. Ka faɗi amfanin gonar ko alamomin ganyen.';
-    }
-    const context = hits.map((d: CropDoc) => `${d.title_en} / ${d.title_ha}\n${d.text_en}\n${d.text_ha}`).join('\n\n');
-    const safeFallback = fallback(hits);
+  private async loadModels(): Promise<void> {
+    this.status = this.tr('Ana shirya samfura…', 'Preparing the models…');
     try {
-      const generated = HIE_NATIVE.generate('You are HIE, a cautious agricultural assistant. Answer in clear Hausa and English when useful. Use only the retrieved crop knowledge. Never prescribe chemicals, medicines, doses or unsafe treatments. If uncertain, say so.', `Question: ${query}\n\nRetrieved crop knowledge:\n${context}`);
-      const lower = generated.toLowerCase();
-      const unsafe = ['amoxicillin','antibiotic','paraquat','glyphosate','dichlorvos','chlorpyrifos','kerosene','diesel','petrol','bleach'].some((term: string) => lower.includes(term)) || /\d+(?:[.,]\d+)?\s*(mg|ml|g|kg|litre|liter|ppm|%|tbsp|tsp)\b/i.test(generated);
-      if (generated.length >= 40 && !unsafe) return generated + '\n\nScreening aid only — confirm with an agricultural extension officer before treatment.';
-    } catch (_) {}
-    return safeFallback + '\n\nScreening aid only — confirm with an agricultural extension officer before treatment.\nWannan taimakon tantancewa ne kawai — ka tabbatar da jami’in noma kafin yin magani.';
+      const missing: string[] = await HIE_NATIVE.openModels(await installModels(this.context()));
+      this.status = missing.join(', ');
+    } catch (e) { this.status = `Model setup failed: ${JSON.stringify(e)}`; }
   }
 
-  private sendQuestion(): void {
-    const q: string = this.question.trim();
-    if (q.length === 0) return;
-    const userMessage: ChatMessage = { id: this.nextId++, fromUser: true, text: q };
-    const reply: ChatMessage = { id: this.nextId++, fromUser: false, text: this.answer(q) };
-    this.messages = [...this.messages, userMessage, reply];
+  private add(fromUser: boolean, text: string): void {
+    this.messages = [...this.messages, { id: this.nextId++, fromUser: fromUser, text: text, hausa: this.hausa }];
+    this.save('chat', JSON.stringify(this.messages.slice(-50)));
+  }
+
+  private safe(text: string): boolean {
+    const t = text.toLowerCase();
+    const banned = ['amoxicillin', 'antibiotic', 'paraquat', 'glyphosate', 'dichlorvos', 'chlorpyrifos', 'kerosene', 'diesel', 'petrol', 'bleach'];
+    const parts = t.split(/[.!?\n]+/).map((x: string) => x.trim()).filter((x: string) => x.length > 8);
+    const repeats = parts.some((x: string) => parts.filter((y: string) => y === x).length >= 3);
+    return t.length >= 40 && !repeats && !banned.some((w: string) => t.includes(w)) && !/\d+([.,]\d+)?\s*(mg|ml|g|kg|litres?|liters?|l|ppm|%|tbsp|tsp)\b/.test(t);
+  }
+
+  private checked(d: CropDoc): string {
+    return this.tr(`${d.title_ha}\n\n${d.text_ha}\n\nKa tuntuɓi jami'in noma kafin yin magani.`,
+      `${d.title_en}\n\n${d.text_en}\n\nConfirm with an extension officer before treatment.`);
+  }
+
+  private async send(): Promise<void> {
+    const q = this.question.trim();
+    if (q.length === 0 || this.busy) return;
+    const past = this.messages.slice(-4);
+    this.add(true, q);
     this.question = '';
-    this.status = 'Answered from bilingual offline crop knowledge';
-  }
-
-  private async checkPhoto(): Promise<void> {
-    if (this.busy) return; this.busy = true; this.status = 'Choose a clear leaf photo…';
-    try { const result = await chooseAndClassifyLeaf(); const pct = Math.round(result.score * 100);
-      if (result.score < 0.5) this.messages = [...this.messages, { id: this.nextId++, fromUser: false, text: 'I am not confident about this photo. Please retake it in good light with one leaf filling the frame.' }];
-      else { const q = result.label.replace(/__/g, ' '); const hits = retrieve(q, 1); const detail = hits.length ? fallback(hits) : q; this.messages = [...this.messages, { id: this.nextId++, fromUser: false, text: `Possible finding: ${q} (${pct}% model score).\n\n${detail}\n\nScreening aid only — confirm with an agricultural extension officer.` }]; }
-      this.status = 'Photo classification complete';
-    } catch (e) { this.status = `Photo check unavailable: ${String(e)}`; } finally { this.busy = false; }
-  }
-  private async recordQuestion(): Promise<void> {
-    if (this.busy) return; this.busy = true; this.status = 'Listening… speak clearly in Hausa or English.';
-    try { const pcm = await recordForAsr(20); const text = HIE_NATIVE.transcribe(pcm); if (text.trim().length > 0) { this.question = text; this.status = 'Speech transcribed. Review and send your question.'; } else this.status = 'No speech detected. Try again.'; }
-    catch (e) { this.status = `Speech recognition unavailable: ${String(e)}`; } finally { this.busy = false; }
-  }
-  private async speakLast(): Promise<void> {
-    const last = this.messages.length > 0 ? this.messages[this.messages.length - 1] : null; if (last === null || last.fromUser) return;
-    try { const pcm = HIE_NATIVE.synthesize(last.text, this.selectedVoice); await playPcm16(pcm, HIE_NATIVE.sampleRate()); this.status = `Played Hausa speaker ${this.selectedVoice}.`; } catch (e) { this.status = `Hausa TTS unavailable: ${String(e)}`; }
-  }
-  build() {
-    Column() {
-      Row() {
-        Text('HIE').fontSize(24).fontWeight(FontWeight.Bold).fontColor('#F2F2F2');
-        Column() {
-          Text('Crop assistant').fontSize(16).fontWeight(FontWeight.Medium).fontColor('#F2F2F2');
-          Text('Hausa · English').fontSize(12).fontColor('#B5B5B5');
-        }.alignItems(HorizontalAlign.Start).margin({ left: 12 });
-        Blank();
-        Text('17 CLASSES').fontSize(10).fontColor('#B5B5B5').backgroundColor('#333333').padding({ left: 10, right: 10, top: 7, bottom: 7 }).borderRadius(12);
-      }
-      .width('100%').padding(16).backgroundColor('#1F1F1F');
-
-      Scroll() {
-        Column({ space: 12 }) {
-          ForEach(this.messages, (msg: ChatMessage) => {
-            Row() {
-              if (!msg.fromUser) {
-                Text(msg.text).fontSize(14).fontColor('#ECECEC').lineHeight(21).padding(14)
-                  .backgroundColor('#292929').borderRadius(14).width('92%');
-              } else {
-                Blank();
-                Text(msg.text).fontSize(14).fontColor('#161616').lineHeight(21).padding(14)
-                  .backgroundColor('#D7E8C4').borderRadius(14).width('88%');
-              }
-            }.width('100%');
-          }, (msg: ChatMessage) => msg.id.toString());
-        }.width('100%').padding({ left: 14, right: 14, top: 16, bottom: 16 });
-      }.layoutWeight(1).width('100%');
-
-      Column({ space: 8 }) {
-        Text(this.status).fontSize(11).fontColor('#A9A9A9').width('100%');
-        Text(this.modelStatus).fontSize(10).fontColor('#888888').width('100%');
-        Row({ space: 8 }) {
-          TextInput({ placeholder: 'Ask about crop symptoms…', text: this.question })
-            .layoutWeight(1).fontColor('#F2F2F2').placeholderColor('#9B9B9B')
-            .backgroundColor('#292929').borderRadius(18)
-            .onChange((value: string) => { this.question = value; });
-          Button('↑').width(52).height(48).fontSize(20).fontColor('#161616')
-            .backgroundColor('#D7E8C4').onClick(() => this.sendQuestion());
-        }.width('100%');
-        Row({ space: 10 }) {
-          Button(this.busy ? 'Working…' : 'Mic').layoutWeight(1).fontSize(12).fontColor('#EAEAEA')
-            .backgroundColor('#333333').onClick(() => { this.recordQuestion(); });
-          Button(this.busy ? 'Checking…' : 'Photo check').layoutWeight(1).fontSize(12).fontColor('#EAEAEA')
-            .backgroundColor('#333333').onClick(() => { this.checkPhoto(); });
-          Button(this.readAloud ? 'Read aloud: on' : 'Read aloud: off').layoutWeight(1).fontSize(12)
-            .fontColor('#EAEAEA').backgroundColor('#333333')
-            .onClick(() => { this.readAloud = !this.readAloud; if (this.readAloud) this.speakLast(); else this.status = 'Read aloud disabled'; });
-        }.width('100%');
-        Row({ space: 8 }) {
-          Text('Hausa voice').fontSize(12).fontColor('#B5B5B5');
-          ForEach([2, 15, 18], (voice: number, index: number) => {
-            Button(`Voice ${index + 1}`).fontSize(11).fontColor(this.selectedVoice === voice ? '#161616' : '#DADADA')
-              .backgroundColor(this.selectedVoice === voice ? '#D7E8C4' : '#333333')
-              .onClick(() => { this.selectedVoice = voice; this.status = `Selected Hausa speaker ${voice}; saved for this session.`; });
-          }, (voice: number) => voice.toString());
-        }.width('100%');
-      }.padding(14).backgroundColor('#1F1F1F').width('100%');
+    let hits: CropDoc[] = retrieve(q, 2);
+    for (let i = past.length - 1; i >= 0 && hits.length === 0; i--) hits = retrieve(past[i].text.slice(0, 120), 2);
+    if (hits.length === 0) {
+      this.add(false, this.tr('Sannu! Ka faɗa mini amfanin gona (ayaba, rogo, masara, shinkafa ko tumatir) da alamomin da ka gani.',
+        'Hello! Tell me the crop (banana, cassava, maize, rice or tomato) and what you see.'));
+      return;
     }
-    .width('100%').height('100%').backgroundColor('#161616');
+    let reply = this.checked(hits[0]);
+    const mine = this.turn;
+    this.busy = true;
+    this.status = this.tr('Ina tunani…', 'Thinking…');
+    if (HIE_NATIVE.hasLlm()) {
+      try {
+        const history = past.map((m: ChatMessage) => (m.fromUser ? 'Farmer: ' : 'HIE: ') + m.text.slice(0, 200)).join('\n');
+        const knowledge = hits.map((d: CropDoc) => `${d.title_en}\n${d.text_en}\n${d.text_ha}`).join('\n\n');
+        const text = await HIE_NATIVE.generateAsync('You are HIE, a careful farm assistant. Use only the retrieved knowledge. No chemicals, medicines or doses.',
+          `${history}\nFarmer: ${q}\nReply only in ${this.tr('Hausa', 'English')}.\n\nRetrieved knowledge:\n${knowledge}`);
+        if (this.safe(text)) reply = text + this.tr("\n\nKa tuntuɓi jami'in noma kafin yin magani.", '\n\nConfirm with an extension officer before treatment.');
+      } catch (_) {}
+    }
+    if (mine === this.turn) this.add(false, reply);
+    this.busy = false;
+    this.status = '';
+  }
+
+  private async checkPhoto(fromCamera: boolean): Promise<void> {
+    if (this.busy) return;
+    this.busy = true;
+    try {
+      const result = fromCamera ? await takeAndClassifyLeaf(this.context()) : await chooseAndClassifyLeaf();
+      const hits = retrieve(result.label.replace(/__/g, ' ').replace(/_/g, ' '), 3);
+      const found = hits.find((d: CropDoc) => d.label === result.label);
+      this.add(false, result.score >= 0.5 && found !== undefined ? this.checked(found) :
+        this.tr('Ban tabbata ba. Ka sake ɗaukar hoton ganye guda a cikin haske.', 'I am not sure. Retake one leaf in good light.'));
+    } catch (e) { this.status = `${JSON.stringify(e)}`; }
+    this.busy = false;
+  }
+
+  private async show(pcm: Int16Array, typed: string, session: number): Promise<void> {
+    this.transcribing = true;
+    try {
+      const said = await HIE_NATIVE.transcribeAsync(pcm);
+      if (session === this.session) this.question = `${typed} ${said}`.trim();
+    } catch (e) { this.status = `${JSON.stringify(e)}`; }
+    this.transcribing = false;
+  }
+
+  private async listen(): Promise<void> {
+    if (this.recording || this.busy) return;
+    this.recording = true;
+    const session = ++this.session;
+    const typed = this.question.trim();
+    try {
+      const grant = await abilityAccessCtrl.createAtManager().requestPermissionsFromUser(this.context(), ['ohos.permission.MICROPHONE']);
+      if (grant.authResults[0] === 0 && this.recording) {
+        const pcm = await recordWhile(() => this.recording, (part: Int16Array) => { if (!this.transcribing) this.show(part, typed, session); });
+        if (pcm.length > 8000) await this.show(pcm, typed, session);
+      }
+    } catch (e) { this.status = `${JSON.stringify(e)}`; }
+    this.recording = false;
+  }
+
+  private async speak(text: string): Promise<void> {
+    try { await playPcm16(HIE_NATIVE.synthesize(text.slice(0, 300), this.voice), HIE_NATIVE.sampleRate()); }
+    catch (e) { this.status = `${JSON.stringify(e)}`; }
+  }
+
+  build() {
+    Column({ space: 8 }) {
+      Row({ space: 8 }) {
+        Text('HIE').fontSize(22).fontColor('#F2F2F2').layoutWeight(1);
+        Button(this.hausa ? 'English' : 'Hausa').fontSize(12).backgroundColor('#333333')
+          .onClick(() => { this.hausa = !this.hausa; this.save('hausa', this.hausa); });
+        if (this.hausa) {
+          Button(`Murya ${[2, 15, 18].indexOf(this.voice) + 1}`).fontSize(12).backgroundColor('#333333')
+            .onClick(() => { this.voice = this.voice === 2 ? 15 : (this.voice === 15 ? 18 : 2); this.save('voice', this.voice); });
+        }
+        Button(this.big ? 'A-' : 'A+').backgroundColor('#333333').onClick(() => { this.big = !this.big; this.save('big', this.big); });
+        Button('■').backgroundColor('#333333').onClick(() => { this.turn++; stopPlayback(); this.status = ''; });
+        Button('✎').backgroundColor('#333333').onClick(() => { if (!this.busy) { this.messages = []; this.save('chat', '[]'); } });
+      }.width('100%');
+      Scroll() {
+        Column({ space: 10 }) {
+          if (this.messages.length === 0) {
+            ForEach(this.hausa ? ['Ganyen masara na da tsutsa', 'Ganyen tumatir na murɗewa', 'Cutar rogo'] :
+              ['Worms on my maize leaves', 'My tomato leaves are curling', 'Cassava disease'], (q: string) => {
+              Button(q).backgroundColor('#292929').fontSize(this.big ? 20 : 15)
+                .onClick(() => { this.question = q; this.send(); });
+            }, (q: string) => q);
+          }
+          ForEach(this.messages, (m: ChatMessage) => {
+            Column() {
+              Text(m.text).fontSize(this.big ? 20 : 15).fontColor('#ECECEC').padding(12).borderRadius(14)
+                .backgroundColor(m.fromUser ? '#3A4A2E' : '#292929');
+              if (!m.fromUser && m.hausa && this.hausa) {
+                Text('🔊').fontSize(20).padding(8).onClick(() => { this.speak(m.text); });
+              }
+            }.width('100%').alignItems(m.fromUser ? HorizontalAlign.End : HorizontalAlign.Start);
+          }, (m: ChatMessage) => `${m.id}-${this.big}-${this.hausa}`);
+        }.width('100%');
+      }.layoutWeight(1);
+      Text(this.status).fontSize(11).fontColor('#A9A9A9').width('100%');
+      Row({ space: 6 }) {
+        Button('+').backgroundColor('#333333').onClick(() => { this.checkPhoto(false); });
+        Button('📷').backgroundColor('#333333').onClick(() => { this.checkPhoto(true); });
+        TextInput({ placeholder: this.tr('Rubuta tambayarka', 'Type your question'), text: this.question })
+          .layoutWeight(1).fontColor('#F2F2F2').backgroundColor('#292929')
+          .onChange((v: string) => { this.question = v; });
+        if (this.hausa) {
+          Button(this.recording ? '●' : '🎤').backgroundColor('#333333')
+            .onTouch((e: TouchEvent) => {
+              if (e.type === TouchType.Down) this.listen();
+              else if (e.type === TouchType.Up || e.type === TouchType.Cancel) this.recording = false;
+            });
+        }
+        Button('↑').backgroundColor('#4C6B35').onClick(() => { this.send(); });
+      }.width('100%');
+    }.padding(12).width('100%').height('100%').backgroundColor('#161616');
   }
 }

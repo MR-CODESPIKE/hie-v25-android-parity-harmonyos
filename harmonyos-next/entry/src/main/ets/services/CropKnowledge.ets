@@ -192,10 +192,21 @@ export const CROP_DOCS: CropDoc[] = [
 ];
 
 const STOP: Set<string> = new Set(["the","and","for","with","from","this","that","what","how","are","is","my","in","on","to","of","a","an","i","you","it","me","na","da","ko","ce","shi","wannan","yadda","don","ake","wani","wata"]);
+function cropOf(w: string): string {
+  if (w === 'banana' || w === 'ayaba') return 'banana';
+  if (w === 'cassava' || w === 'rogo') return 'cassava';
+  if (w === 'maize' || w === 'corn' || w === 'masara') return 'maize';
+  if (w === 'rice' || w === 'shinkafa') return 'rice';
+  if (w === 'tomato' || w === 'tomatoes' || w === 'tumatir') return 'tomato';
+  return '';
+}
 function terms(s: string): Set<string> { const found = s.toLowerCase().match(/[\p{L}\p{N}]{2,}/gu) ?? []; return new Set(found.filter((w: string) => !STOP.has(w))); }
 export function retrieve(query: string, limit: number = 3): CropDoc[] {
   const q = terms(query); if (q.size === 0) return [];
-  const ranked: RankedCrop[] = CROP_DOCS.map((doc: CropDoc, index: number): RankedCrop => { const corpus = terms([doc.label.replace(/__/g," "),doc.title_en,doc.title_ha,doc.keywords_en,doc.keywords_ha,doc.text_en,doc.text_ha].join(" ")); let score = 0; q.forEach((word: string) => { if (corpus.has(word)) score++; }); const readable = doc.label.replace(/__/g," ").replace(/_/g," ").toLowerCase(); if (query.toLowerCase().includes(readable)) score += 12; return {doc,score,index}; });
-  ranked.sort((a,b) => b.score-a.score || a.index-b.index); return ranked.filter(x => x.score>0).slice(0,limit).map(x => x.doc);
+  const named: string[] = [];
+  q.forEach((w: string) => { const c = cropOf(w); if (c !== '') named.push(c); });
+  const wantsHealthy = q.has('healthy') || q.has('lafiya');
+  const ranked: RankedCrop[] = CROP_DOCS.map((doc: CropDoc, index: number): RankedCrop => { const corpus = terms([doc.label.replace(/__/g," "),doc.title_en,doc.title_ha,doc.keywords_en,doc.keywords_ha,doc.text_en,doc.text_ha].join(" ")); let score = 0; q.forEach((word: string) => { if (corpus.has(word)) score++; }); const readable = doc.label.replace(/__/g," ").replace(/_/g," ").toLowerCase(); if (query.toLowerCase().includes(readable)) score += 12; if (named.length > 0 && !named.includes(doc.crop)) score = 0; if (!wantsHealthy && doc.label.endsWith('__healthy')) score = score / 2; return {doc,score,index}; });
+  ranked.sort((a,b) => b.score-a.score || a.index-b.index); return ranked.filter(x => x.score>=2).slice(0,limit).map(x => x.doc);
 }
 export function fallback(hits: CropDoc[]): string { return hits.map(d => `${d.title_ha}: ${d.text_ha}\n\n${d.title_en}: ${d.text_en}`).join("\n\n"); }

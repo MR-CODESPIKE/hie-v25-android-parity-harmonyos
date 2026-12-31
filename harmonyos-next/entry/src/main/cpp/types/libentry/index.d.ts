@@ -11,3 +11,5 @@ export function ttsSynthesize(handle: Object, text: string, speaker: number, ste
 export function ttsSampleRate(): number;
 export function llmOpen(model: string, tokenizer: string, threads?: number): Object;
 export function llmGenerate(handle: Object, system: string, user: string): string;
+export function asrTranscribeAsync(handle: Object, pcm: Int16Array): Promise<string>;
+export function llmGenerateAsync(handle: Object, system: string, user: string): Promise<string>;

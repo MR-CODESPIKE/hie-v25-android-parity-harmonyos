@@ -3,6 +3,8 @@
 #include <algorithm>
 #include <cstdint>
 #include <cstring>
+#include <functional>
+#include <mutex>
 #include <string>
 #include <vector>
 
@@ -33,11 +35,22 @@ napi_value TtsSynth(napi_env e,napi_callback_info i){size_t n=4;napi_value a[4];
 napi_value TtsRate(napi_env e,napi_callback_info){napi_value v;napi_create_int32(e,hie_tts_sample_rate(),&v);return v;}
 napi_value LlmOpen(napi_env e,napi_callback_info i){size_t n=3;napi_value a[3];napi_get_cb_info(e,i,&n,a,nullptr,nullptr);std::string m,t;if(n<2||!getstr(e,a[0],m)||!getstr(e,a[1],t))return fail(e,"llmOpen(model,tokenizer,threads)");auto*p=hie_llm_open(m.c_str(),t.c_str(),n>2?geti(e,a[2],2):2);if(!p)return fail(e,hie_last_error());auto*b=new LlmBox{p};napi_value v;napi_create_external(e,b,fllm,nullptr,&v);return v;}
 napi_value LlmGenerate(napi_env e,napi_callback_info i){size_t n=3;napi_value a[3];napi_get_cb_info(e,i,&n,a,nullptr,nullptr);auto*b=n?ext<LlmBox>(e,a[0]):nullptr;std::string sys,user;if(!b||!b->p||n<3||!getstr(e,a[1],sys)||!getstr(e,a[2],user))return fail(e,"llmGenerate(handle,system,user)");std::vector<char> out(32768);int z=hie_llm_generate(b->p,sys.c_str(),user.c_str(),220,out.data(),(int)out.size());if(z<0)return fail(e,hie_last_error());return str(e,out.data());}
+// ASR and LLM run off the screen thread. One engine job at a time.
+std::mutex gate;
+struct Job { std::function<int(std::vector<char>&)> run; std::vector<char> out; int rc=-1; std::string err; napi_deferred d; napi_async_work w; };
+napi_value start(napi_env e,Job* j){napi_value promise;napi_create_promise(e,&j->d,&promise);
+ napi_create_async_work(e,nullptr,str(e,"hie"),
+  [](napi_env,void*p){auto*j=(Job*)p;std::lock_guard<std::mutex> l(gate);j->rc=j->run(j->out);if(j->rc<0){const char*m=hie_last_error();j->err=m?m:"failed";}},
+  [](napi_env e,napi_status,void*p){auto*j=(Job*)p;if(j->rc>=0)napi_resolve_deferred(e,j->d,str(e,j->out.data()));else napi_reject_deferred(e,j->d,str(e,j->err.c_str()));napi_delete_async_work(e,j->w);delete j;},
+  j,&j->w);napi_queue_async_work(e,j->w);return promise;}
+napi_value AsrAsync(napi_env e,napi_callback_info i){size_t n=2;napi_value a[2];napi_get_cb_info(e,i,&n,a,nullptr,nullptr);auto*b=n?ext<AsrBox>(e,a[0]):nullptr;if(!b||!b->p||n<2)return fail(e,"invalid ASR handle/audio");napi_typedarray_type t;size_t len,off;void*d=nullptr;napi_value ab;if(napi_get_typedarray_info(e,a[1],&t,&len,&d,&ab,&off)!=napi_ok||t!=napi_int16_array||!d)return fail(e,"audio must be Int16Array");std::vector<int16_t> pcm((int16_t*)d,(int16_t*)d+len);auto*h=b->p;auto*j=new Job;j->out.assign(16384,0);j->run=[h,pcm](std::vector<char>&o){return hie_asr_transcribe(h,pcm.data(),(int)pcm.size(),o.data(),(int)o.size());};return start(e,j);}
+napi_value LlmAsync(napi_env e,napi_callback_info i){size_t n=3;napi_value a[3];napi_get_cb_info(e,i,&n,a,nullptr,nullptr);auto*b=n?ext<LlmBox>(e,a[0]):nullptr;std::string sys,user;if(!b||!b->p||n<3||!getstr(e,a[1],sys)||!getstr(e,a[2],user))return fail(e,"llmGenerateAsync(handle,system,user)");auto*h=b->p;auto*j=new Job;j->out.assign(32768,0);j->run=[h,sys,user](std::vector<char>&o){return hie_llm_generate(h,sys.c_str(),user.c_str(),220,o.data(),(int)o.size());};return start(e,j);}
 napi_value Init(napi_env e,napi_value x){napi_property_descriptor p[]={
 {"version",0,Version,0,0,0,napi_default,0},{"lastError",0,LastError,0,0,0,napi_default,0},
 {"cropOpen",0,CropOpen,0,0,0,napi_default,0},{"cropClassCount",0,CropCount,0,0,0,napi_default,0},{"cropLabel",0,CropLabel,0,0,0,napi_default,0},{"cropClassify",0,CropClassify,0,0,0,napi_default,0},
 {"asrOpen",0,AsrOpen,0,0,0,napi_default,0},{"asrTranscribe",0,AsrRun,0,0,0,napi_default,0},
 {"ttsOpen",0,TtsOpen,0,0,0,napi_default,0},{"ttsSynthesize",0,TtsSynth,0,0,0,napi_default,0},{"ttsSampleRate",0,TtsRate,0,0,0,napi_default,0},
+{"asrTranscribeAsync",0,AsrAsync,0,0,0,napi_default,0},{"llmGenerateAsync",0,LlmAsync,0,0,0,napi_default,0},
 {"llmOpen",0,LlmOpen,0,0,0,napi_default,0},{"llmGenerate",0,LlmGenerate,0,0,0,napi_default,0}};napi_define_properties(e,x,sizeof(p)/sizeof(p[0]),p);return x;}
 }
 extern "C" __attribute__((constructor)) void RegisterHieNativeModule(){napi_module m={1,0,nullptr,Init,"entry",nullptr,{0}};napi_module_register(&m);}
