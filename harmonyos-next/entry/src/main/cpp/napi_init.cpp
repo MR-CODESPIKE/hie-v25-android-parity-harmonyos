@@ -14,7 +14,7 @@ struct AsrBox { hie_asr* p; };
 struct TtsBox { hie_tts* p; };
 struct LlmBox { hie_llm* p; };
 napi_value str(napi_env e,const char* s){ napi_value v; napi_create_string_utf8(e,s?s:"",NAPI_AUTO_LENGTH,&v); return v; }
-bool getstr(napi_env e,napi_value v,std::string& s){ size_t n=0; if(napi_get_value_string_utf8(e,v,nullptr,0,&n)!=napi_ok)return false; s.resize(n+1); size_t w=0; if(napi_get_value_string_utf8(e,v,s.data(),n+1,&w)!=napi_ok)return false; s.resize(w); return true; }
+bool getstr(napi_env e,napi_value v,std::string& s){ size_t n=0; if(napi_get_value_string_utf8(e,v,nullptr,0,&n)!=napi_ok)return false; s.resize(n+1); size_t w=0; if(napi_get_value_string_utf8(e,v,&s[0],n+1,&w)!=napi_ok)return false; s.resize(w); return true; }
 int32_t geti(napi_env e,napi_value v,int32_t d){int32_t x=d; napi_get_value_int32(e,v,&x); return x;}
 void fcrop(napi_env,void*p,void*){auto*b=(CropBox*)p;if(b){if(b->p)hie_crop_close(b->p);delete b;}}
 void fasr(napi_env,void*p,void*){auto*b=(AsrBox*)p;if(b){if(b->p)hie_asr_close(b->p);delete b;}}
